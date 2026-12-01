@@ -677,10 +677,6 @@ function toBase32(bytes) {
 // ──────────────────────────────────────────────
 // 3. MAIN DECODE: otpauth-migration → accounts
 // ──────────────────────────────────────────────
-function decodeMigrationUrl(url) {
-  return decodeMigrationBatch(url).accounts;
-}
-
 function decodeMigrationBatch(url) {
   url = url.trim();
   if (!url.startsWith('otpauth-migration://offline?data=')) {
@@ -720,6 +716,28 @@ function decodeMigrationBatch(url) {
     index: payload[4]?.[0] ?? 0,
     id: payload[5]?.[0]
   };
+}
+
+// 将多条 otpauth-migration 链接的解码结果按批次合并（去重并按 batch_index 排序）
+function mergeMigrationBatches(parts) {
+  const accounts = [];
+  const multi = new Map(); // key -> { size, parts: Map }
+  for (const part of parts) {
+    if (!part.accounts || !part.accounts.length) continue;
+    if (part.size === 1) {
+      accounts.push(...part.accounts);
+      continue;
+    }
+    const key = `${part.id}|${part.size}`;
+    if (!multi.has(key)) multi.set(key, { parts: new Map() });
+    const batch = multi.get(key);
+    if (!batch.parts.has(part.index)) batch.parts.set(part.index, part.accounts);
+  }
+  for (const batch of multi.values()) {
+    const sorted = [...batch.parts.entries()].sort(([a], [b]) => a - b);
+    for (const [, items] of sorted) accounts.push(...items);
+  }
+  return accounts;
 }
 
 // ──────────────────────────────────────────────
@@ -872,12 +890,13 @@ async function handleFiles(files) {
     return;
   }
 
-  let allFound = [];
+  const parts = [];
   const parseErrors = [];
   for (const url of urls) {
-    try { allFound = allFound.concat(decodeMigrationUrl(url)); }
+    try { parts.push(decodeMigrationBatch(url)); }
     catch(e) { parseErrors.push(e.message); }
   }
+  const allFound = mergeMigrationBatches(parts);
 
   if (allFound.length === 0) {
     status.innerHTML = `<div class="notice notice-danger">❌ 解析失败：${parseErrors.join('; ')}</div>`;
@@ -1157,12 +1176,13 @@ function decodeFromText() {
   const raw = document.getElementById('migrationInput').value.trim();
   if (!raw) return;
   const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l);
-  let accounts = [];
+  const parts = [];
   const errors = [];
   for (const line of lines) {
-    try { accounts = accounts.concat(decodeMigrationUrl(line)); }
+    try { parts.push(decodeMigrationBatch(line)); }
     catch(e) { errors.push(e.message); }
   }
+  const accounts = mergeMigrationBatches(parts);
   if (accounts.length === 0) {
     const notice = document.createElement('div');
     notice.className = 'notice notice-danger';
@@ -1181,6 +1201,9 @@ function decodeFromText() {
 
 function renderResults(accounts) {
   allAccounts = accounts;
+  // 新结果始终默认隐藏密钥，同时重置按钮，避免沿用上一批的显示状态。
+  secretsVisible = false;
+  document.getElementById('toggleAllBtn').textContent = '👁 显示所有密钥';
   document.getElementById('accountCount').textContent = accounts.length;
   const list = document.getElementById('accountsList');
   list.innerHTML = '';
@@ -1223,22 +1246,32 @@ function esc(s) {
 function copySecret(idx) {
   const s = allAccounts[idx]?.totpSecret;
   if (!s) return;
-  navigator.clipboard.writeText(s).then(() => {
+  const markCopied = () => {
     const btn = document.querySelectorAll('.account-card')[idx].querySelector('.icon-btn');
     const orig = btn.textContent;
     btn.textContent = '✓';
     setTimeout(() => btn.textContent = orig, 1200);
-  }).catch(() => {
-    // fallback
+  };
+  const fallback = () => {
     const ta = document.createElement('textarea');
     ta.value = s;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-  });
+    try {
+      if (document.execCommand('copy')) markCopied();
+    } catch (_) {
+      // 浏览器禁止复制时保留原界面，不显示错误的成功状态。
+    } finally {
+      document.body.removeChild(ta);
+    }
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(s).then(markCopied).catch(fallback);
+  } else {
+    fallback();
+  }
 }
 
 function toggleQR(idx) {

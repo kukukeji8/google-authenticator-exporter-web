@@ -610,7 +610,11 @@ let scanning = false;
 let animFrame = null;
 let lastResult = '';
 let currentResult = '';
-let history = JSON.parse(localStorage.getItem('qr_history') || '[]');
+let history = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('qr_history') || '[]');
+  if (Array.isArray(saved)) history = saved;
+} catch (_) { history = []; }
 let cameras = [];
 
 function switchTab(tab) {
@@ -646,6 +650,7 @@ async function startCamera() {
     lastResult = '';
     scanLoop();
   } catch (e) {
+    stopCamera();
     showToast('无法访问摄像头：' + e.message);
   }
 }
@@ -707,18 +712,19 @@ function scanLoop() {
         inversionAttempts: 'dontInvert'
       });
 
-      if (!code) {
+      let decoded = null;
+      if (code) {
+        if (code.data !== lastResult) decoded = code.data;
+      } else {
         const code2 = jsQR(imageData.data, imageData.width, imageData.height, {
           inversionAttempts: 'invertFirst'
         });
-        if (code2 && code2.data !== lastResult) {
-          onDecoded(code2.data);
-        }
-      } else if (code.data !== lastResult) {
-        onDecoded(code.data);
+        if (code2 && code2.data !== lastResult) decoded = code2.data;
       }
 
-      if (!code) {
+      if (decoded !== null) {
+        onDecoded(decoded);
+      } else {
         document.getElementById('vfStatus').textContent = '正在识别...';
         document.getElementById('scanDot').classList.remove('found');
         document.getElementById('scanLine').style.display = '';
@@ -729,6 +735,8 @@ function scanLoop() {
 }
 
 function onDecoded(text) {
+  // 成功后停止采集，避免下一帧把“识别成功”状态重新覆盖为“正在识别”。
+  stopCamera();
   lastResult = text;
   document.getElementById('vfStatus').textContent = '✓ 识别成功';
   document.getElementById('scanDot').classList.add('found');
@@ -777,10 +785,12 @@ function handleFile(e) {
       }
 
       if (!result) {
-        const ctx2 = canvas.getContext('2d');
-        ctx2.filter = 'contrast(1.5) brightness(1.1)';
-        ctx2.drawImage(img, 0, 0, w, h);
-        result = tryDecode(ctx2, w, h);
+        const enhanced = document.createElement('canvas');
+        enhanced.width = w; enhanced.height = h;
+        const ectx = enhanced.getContext('2d');
+        ectx.filter = 'contrast(1.5) brightness(1.1)';
+        ectx.drawImage(img, 0, 0, w, h);
+        result = tryDecode(ectx, w, h);
       }
 
       if (result) {
@@ -844,6 +854,7 @@ function showResult(text) {
 }
 
 function showError(msg) {
+  currentResult = '';
   const panel = document.getElementById('resultPanel');
   document.getElementById('resultBadge').className = 'result-badge err';
   document.getElementById('resultBadge').textContent = '识别失败';
@@ -864,7 +875,25 @@ function clearResult() {
 
 function copyResult() {
   if (!currentResult) return;
-  navigator.clipboard.writeText(currentResult).then(() => showToast('已复制到剪贴板'));
+  const done = () => showToast('已复制到剪贴板');
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = currentResult;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    if (copied) done();
+    else showToast('复制失败，请手动选择复制');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentResult).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
 }
 
 function openLink() {
@@ -891,7 +920,7 @@ function renderHistory() {
     return;
   }
   list.innerHTML = history.map(h => `
-    <div class="history-item" onclick="showResult(${JSON.stringify(h.text)})">
+    <div class="history-item" onclick="showResult(${escHtml(JSON.stringify(h.text))})">
       <div class="history-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
