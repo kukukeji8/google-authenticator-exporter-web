@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
 <title>GA导出解码器google-authenticator本地离线工具</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
@@ -788,17 +789,68 @@ function makeQRCanvas(text, size) {
 
 
 // ──────────────────────────────────────────────
-// 5. QR CODE READER from image (using zxing-js via CDN)
-//    We load it lazily only when needed
+// 5. QR CODE READERS
+//    优先原生 BarcodeDetector，其次 ZXing-C++ WASM，最后 ZXing JS。
+//    三种引擎互补，提高 GA 高密度二维码的识别成功率。
 // ──────────────────────────────────────────────
+let nativeDetector = null;
+let nativeDetectorPromise = null;
+let zxingWasm = null;
+let zxingWasmPromise = null;
 let zxingLoaded = false;
+let zxingPromise = null;
 let ZXing = null;
+
+const WASM_READER_OPTIONS = {
+  formats: ['QRCode'],
+  maxNumberOfSymbols: 1,
+  tryHarder: true,
+  tryRotate: true,
+  tryInvert: true,
+  tryDownscale: true,
+  tryDenoise: true
+};
+
+async function loadNativeDetector() {
+  if (nativeDetector) return true;
+  if (nativeDetectorPromise) return nativeDetectorPromise;
+  nativeDetectorPromise = (async () => {
+    try {
+      if (!('BarcodeDetector' in window)) return false;
+      const formats = await window.BarcodeDetector.getSupportedFormats();
+      if (!formats.includes('qr_code')) return false;
+      nativeDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+  return nativeDetectorPromise;
+}
+
+async function loadZXingWasm() {
+  if (zxingWasm) return true;
+  if (zxingWasmPromise) return zxingWasmPromise;
+  zxingWasmPromise = import('https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/es/reader/index.js')
+    .then(module => {
+      if (typeof module.readBarcodes !== 'function') throw new Error('Invalid ZXing WASM module');
+      zxingWasm = module;
+      return true;
+    })
+    .catch(error => {
+      console.warn('ZXing WASM 加载失败，将尝试其他识别引擎。', error);
+      zxingWasmPromise = null;
+      return false;
+    });
+  return zxingWasmPromise;
+}
 
 async function loadZXing() {
   if (zxingLoaded) return true;
-  return new Promise((resolve) => {
+  if (zxingPromise) return zxingPromise;
+  zxingPromise = new Promise((resolve) => {
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js';
+    script.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
     script.onload = () => {
       ZXing = window.ZXing;
       zxingLoaded = Boolean(ZXing && ZXing.RGBLuminanceSource && ZXing.MultiFormatReader);
@@ -806,7 +858,27 @@ async function loadZXing() {
     };
     script.onerror = () => resolve(false);
     document.head.appendChild(script);
+  }).then(loaded => {
+    if (!loaded) zxingPromise = null;
+    return loaded;
   });
+  return zxingPromise;
+}
+
+async function loadQRDecoders() {
+  const results = await Promise.all([loadNativeDetector(), loadZXingWasm(), loadZXing()]);
+  return results.some(Boolean);
+}
+
+function createZXingReader() {
+  if (!zxingLoaded) return null;
+  const hints = new Map([
+    [ZXing.DecodeHintType.TRY_HARDER, true],
+    [ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.QR_CODE]]
+  ]);
+  const reader = new ZXing.MultiFormatReader();
+  reader.setHints(hints);
+  return reader;
 }
 
 // ──────────────────────────────────────────────
@@ -845,9 +917,9 @@ fileInput.addEventListener('change', () => {
 async function handleFiles(files) {
   if (!files || !files.length) return;
   const status = document.getElementById('scanStatus');
-  status.innerHTML = '<div class="notice notice-warn"><span class="spin">⟳</span> <span>正在加载二维码识别库...</span></div>';
+  status.innerHTML = '<div class="notice notice-warn"><span class="spin">⟳</span> <span>正在加载高密度二维码识别引擎...</span></div>';
 
-  const ok = await loadZXing();
+  const ok = await loadQRDecoders();
   if (!ok) {
     status.innerHTML = `
       <div class="notice notice-danger">⚠️ 无法加载二维码识别库（需要联网加载一次）。请改用「粘贴链接」方式。</div>
@@ -859,11 +931,7 @@ async function handleFiles(files) {
 
   status.innerHTML = `<div class="notice notice-warn"><span class="spin">⟳</span> <span>识别中，共 ${files.length} 张图片...</span></div>`;
 
-  const hints = new Map();
-  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.QR_CODE]);
-  const reader = new ZXing.MultiFormatReader();
-  reader.setHints(hints);
+  const reader = createZXingReader();
   const urls = [];
   const errors = [];
 
@@ -907,21 +975,42 @@ async function handleFiles(files) {
   renderResults(allFound);
 }
 
-function decodeQRCanvas(canvas, reader) {
+async function decodeQRCanvas(canvas, reader) {
   const { width, height } = canvas;
-  const { data } = canvas.getContext('2d').getImageData(0, 0, width, height);
-  const luminance = new Uint8ClampedArray(width * height);
-  for (let pixel = 0, offset = 0; pixel < luminance.length; pixel++, offset += 4) {
-    luminance[pixel] = (data[offset] + 2 * data[offset + 1] + data[offset + 2]) / 4;
+  const imageData = canvas.getContext('2d').getImageData(0, 0, width, height);
+
+  if (nativeDetector) {
+    try {
+      const results = await nativeDetector.detect(imageData);
+      if (results[0]?.rawValue) return results[0].rawValue;
+    } catch {
+      // 某些浏览器虽然暴露 API，但不支持 ImageData，继续尝试其他引擎。
+    }
   }
 
-  const source = new ZXing.RGBLuminanceSource(luminance, width, height);
-  for (const binarizer of [ZXing.HybridBinarizer, ZXing.GlobalHistogramBinarizer]) {
+  if (zxingWasm) {
     try {
-      const bitmap = new ZXing.BinaryBitmap(new binarizer(source));
-      return reader.decodeWithState(bitmap).getText();
+      const results = await zxingWasm.readBarcodes(imageData, WASM_READER_OPTIONS);
+      if (results[0]?.text) return results[0].text;
     } catch (error) {
-      if (!(error instanceof ZXing.NotFoundException)) throw error;
+      console.warn('ZXing WASM 识别当前画面失败，尝试后备引擎。', error);
+    }
+  }
+
+  if (reader && ZXing) {
+    const { data } = imageData;
+    const luminance = new Uint8ClampedArray(width * height);
+    for (let pixel = 0, offset = 0; pixel < luminance.length; pixel++, offset += 4) {
+      luminance[pixel] = (data[offset] + 2 * data[offset + 1] + data[offset + 2]) / 4;
+    }
+    const source = new ZXing.RGBLuminanceSource(luminance, width, height);
+    for (const binarizer of [ZXing.HybridBinarizer, ZXing.GlobalHistogramBinarizer]) {
+      try {
+        const bitmap = new ZXing.BinaryBitmap(new binarizer(source));
+        return reader.decodeWithState(bitmap).getText();
+      } catch (error) {
+        if (!(error instanceof ZXing.NotFoundException)) throw error;
+      }
     }
   }
   return null;
@@ -1014,13 +1103,23 @@ async function startCamera() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 2560 },
+        height: { ideal: 1440 },
+        frameRate: { ideal: 30 }
+      }
     });
     if (session !== cameraSession) {
       stream.getTracks().forEach(track => track.stop());
       return;
     }
     cameraPreview.srcObject = stream;
+    const track = stream.getVideoTracks()[0];
+    const capabilities = track?.getCapabilities?.();
+    if (capabilities?.focusMode?.includes('continuous')) {
+      track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+    }
     stream.getVideoTracks().forEach(track => track.addEventListener('ended', () => {
       if (session !== cameraSession) return;
       stopCamera();
@@ -1028,7 +1127,7 @@ async function startCamera() {
     }));
     cameraPreview.hidden = false;
     await cameraPreview.play();
-    const loaded = await loadZXing();
+    const loaded = await loadQRDecoders();
     if (session !== cameraSession) return;
     if (!loaded) {
       stopCamera();
@@ -1047,24 +1146,23 @@ async function startCamera() {
 }
 
 function scanCamera(session) {
-  const hints = new Map([
-    [ZXing.DecodeHintType.TRY_HARDER, true],
-    [ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.QR_CODE]]
-  ]);
-  const reader = new ZXing.MultiFormatReader();
-  reader.setHints(hints);
+  const reader = createZXingReader();
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d', { willReadFrequently: true });
+  const cropCanvas = document.createElement('canvas');
+  const cropContext = cropCanvas.getContext('2d', { willReadFrequently: true });
+  let attempt = 0;
   setCameraStatus(cameraBatch
     ? `已扫 ${cameraBatch.parts.size}/${cameraBatch.size} 张，请继续扫码。`
-    : '请对准导出码，让二维码尽量占满预览画面并保持清晰。');
+    : '高密度识别已启用：请让二维码居中并占画面一半以上，保持稳定和清晰。');
 
-  function scanFrame() {
+  async function scanFrame() {
     if (session !== cameraSession) return;
     try {
       const { videoWidth, videoHeight } = cameraPreview;
       if (cameraPreview.readyState >= 2 && videoWidth && videoHeight) {
-        const scale = Math.min(1, 1920 / Math.max(videoWidth, videoHeight));
+        // 保留更多模块细节；过高分辨率反而可能增加噪点和处理耗时。
+        const scale = Math.min(1, 2560 / Math.max(videoWidth, videoHeight));
         const width = Math.max(1, Math.round(videoWidth * scale));
         const height = Math.max(1, Math.round(videoHeight * scale));
         if (canvas.width !== width || canvas.height !== height) {
@@ -1072,15 +1170,31 @@ function scanCamera(session) {
           canvas.height = height;
         }
         context.drawImage(cameraPreview, 0, 0, width, height);
-        const text = decodeQRCanvas(canvas, reader);
+        let text = await decodeQRCanvas(canvas, reader);
+        if (session !== cameraSession) return;
+
+        // 每隔一帧识别一次中心区域，减少复杂背景对高密度定位图案的干扰。
+        if (!text && attempt++ % 2 === 1) {
+          const sourceWidth = Math.round(videoWidth * 0.75);
+          const sourceHeight = Math.round(videoHeight * 0.75);
+          const sourceX = Math.round((videoWidth - sourceWidth) / 2);
+          const sourceY = Math.round((videoHeight - sourceHeight) / 2);
+          const cropScale = Math.min(1, 2560 / Math.max(sourceWidth, sourceHeight));
+          cropCanvas.width = Math.max(1, Math.round(sourceWidth * cropScale));
+          cropCanvas.height = Math.max(1, Math.round(sourceHeight * cropScale));
+          cropContext.drawImage(cameraPreview,
+            sourceX, sourceY, sourceWidth, sourceHeight,
+            0, 0, cropCanvas.width, cropCanvas.height);
+          text = await decodeQRCanvas(cropCanvas, reader);
+          if (session !== cameraSession) return;
+        }
         if (text && collectCameraCode(text)) return;
       }
-    } catch {
-      stopCamera();
-      setCameraStatus('无法处理摄像头画面。请重新开启摄像头，或改用上传图片。', 'danger');
-      return;
+    } catch (error) {
+      console.warn('摄像头帧识别失败。', error);
+      // 单帧或单个引擎失败不应直接中断摄像头，后续帧仍可继续识别。
     }
-    cameraTimer = setTimeout(scanFrame, 300);
+    cameraTimer = setTimeout(scanFrame, 120);
   }
   scanFrame();
 }
@@ -1095,7 +1209,7 @@ function decodeImageFile(file, reader) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
       URL.revokeObjectURL(url);
 
       // 对 canvas 做对比度增强（拉伸灰度直方图）
@@ -1157,7 +1271,7 @@ function decodeImageFile(file, reader) {
 
       for (const strategy of strategies) {
         try {
-          const result = strategy();
+          const result = await strategy();
           if (result) { resolve(result); return; }
         } catch (error) {
           reject(new Error('二维码识别组件处理图片失败，建议刷新页面后重试', { cause: error }));
