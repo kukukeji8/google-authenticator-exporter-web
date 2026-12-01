@@ -6,25 +6,30 @@
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
 <title>GA导出解码器google-authenticator本地离线工具</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
-
   :root {
-    --bg: #f8f9fb;
+    --bg: #f7f7f5;
     --surface: #ffffff;
-    --border: #e2e6ed;
-    --border-hover: #c5ccd8;
-    --accent: #2563eb;
-    --accent-dim: rgba(37,99,235,0.07);
-    --success: #059669;
-    --success-dim: rgba(5,150,105,0.08);
-    --warn: #d97706;
-    --warn-dim: rgba(217,119,6,0.08);
-    --danger: #dc2626;
-    --text: #1e2330;
-    --text-dim: #8a93a6;
-    --text-mid: #556070;
-    --mono: 'IBM Plex Mono', monospace;
-    --sans: 'IBM Plex Sans', sans-serif;
+    --surface-soft: #fafaf8;
+    --border: #e4e2dd;
+    --border-strong: #d6d3cc;
+    --accent: #1d4ed8;
+    --accent-strong: #1e40af;
+    --accent-soft: rgba(29, 78, 216, 0.06);
+    --success: #047857;
+    --success-soft: rgba(4, 120, 87, 0.07);
+    --warn: #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.07);
+    --danger: #b91c1c;
+    --danger-soft: rgba(185, 28, 28, 0.06);
+    --text: #18181b;
+    --text-mid: #52525b;
+    --text-dim: #71717a;
+    --text-faint: #a1a1aa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --radius: 12px;
+    --radius-sm: 9px;
+    --shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,70 +38,121 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--sans);
-    font-size: 14px;
+    font-size: 15px;
     min-height: 100vh;
-    line-height: 1.6;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-
+  button, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
 
   .container {
-    max-width: 780px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 48px 24px 80px;
-    position: relative;
-    z-index: 1;
+    padding: 20px 20px 64px;
   }
 
-  /* Header */
-  .header { margin-bottom: 40px; }
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 10px 0;
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--surface);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .masthead-note {
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  .masthead-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .language-toggle {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .language-toggle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .header {
+    margin-bottom: 18px;
+  }
 
   .header-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--success-dim);
-    border: 1px solid rgba(5,150,105,0.2);
-    border-radius: 4px;
-    padding: 3px 10px;
-    font-family: var(--mono);
-    font-size: 11px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 500;
     color: var(--success);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 16px;
   }
 
   .header-badge::before {
     content: '';
-    width: 6px; height: 6px;
-    background: var(--success);
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+    background: var(--success);
   }
 
   h1 {
-    font-size: 28px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    margin-bottom: 8px;
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.03em;
     color: var(--text);
+    margin-bottom: 6px;
   }
 
-  h1 span { color: var(--accent); }
+  .title-accent { color: var(--accent); }
 
   .header-sub {
     color: var(--text-mid);
     font-size: 13px;
-    max-width: 480px;
+    line-height: 1.6;
+    max-width: 560px;
   }
 
-  /* Step cards */
   .steps {
     display: flex;
     flex-direction: column;
@@ -106,157 +162,268 @@
   .step {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
     overflow: hidden;
-    transition: border-color 0.2s;
   }
-
-  .step:hover { border-color: var(--border-hover); }
-  .step.active { border-color: rgba(37,99,235,0.35); }
 
   .step-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 14px;
-    padding: 16px 20px;
+    padding: 18px 22px 16px;
     border-bottom: 1px solid var(--border);
   }
 
   .step-num {
-    width: 28px; height: 28px;
-    background: var(--accent-dim);
-    border: 1px solid rgba(37,99,235,0.2);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--surface-soft);
+    color: var(--accent);
     font-family: var(--mono);
     font-size: 12px;
-    font-weight: 600;
-    color: var(--accent);
+    font-weight: 700;
     flex-shrink: 0;
   }
 
   .step-title {
-    font-weight: 500;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
     color: var(--text);
   }
 
   .step-desc {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-dim);
     margin-top: 2px;
+    line-height: 1.7;
   }
 
-  .step-body { padding: 20px; }
+  .import-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
 
-  /* Tabs */
+  .step-body {
+    padding: 20px 22px 22px;
+    min-width: 0;
+  }
+
   .tabs {
     display: flex;
-    gap: 4px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 4px;
-    margin-bottom: 16px;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+    margin: -20px -22px 20px;
+    padding: 0 22px;
   }
 
   .tab-btn {
-    flex: 1;
-    padding: 7px 12px;
+    padding: 12px 0 10px;
     background: none;
     border: none;
-    border-radius: 5px;
+    border-bottom: 2px solid transparent;
     color: var(--text-dim);
-    font-family: var(--sans);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s;
     white-space: nowrap;
+    margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
   }
 
+  .tab-btn:hover { color: var(--text); }
   .tab-btn.active {
-    background: var(--accent);
-    color: #fff;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }
 
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
-  /* Upload zone */
   .upload-zone {
-    border: 2px dashed var(--border);
-    border-radius: 8px;
-    padding: 32px 20px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-soft);
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
+    padding: 28px 20px;
     position: relative;
+    transition: border-color 0.15s, background 0.15s;
   }
 
-  .upload-zone:hover, .upload-zone.drag-over {
+  .upload-zone:hover,
+  .upload-zone.drag-over {
     border-color: var(--accent);
-    background: var(--accent-dim);
+    background: var(--accent-soft);
   }
 
-  .upload-zone input[type=file] {
+  .upload-zone input[type="file"] {
     position: absolute;
     inset: 0;
     opacity: 0;
     cursor: pointer;
-    width: 100%;
-    height: 100%;
   }
 
   .upload-icon {
-    font-size: 32px;
-    margin-bottom: 10px;
-    display: block;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 22px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
   }
 
   .upload-label {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  .upload-label strong {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    padding: 7px 16px;
+    margin-bottom: 10px;
     font-size: 13px;
+    font-weight: 600;
+  }
+
+  .upload-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .input-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  .import-guide {
+    background: var(--surface-soft);
+    border-left: 1px solid var(--border);
+    padding: 20px 20px 22px;
+  }
+
+  .import-guide h2 {
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .guide-steps {
+    list-style: none;
+    counter-reset: guide;
+    display: grid;
+    gap: 12px;
+  }
+
+  .guide-steps li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 12px;
+    color: var(--text-mid);
+    line-height: 1.8;
+    counter-increment: guide;
+  }
+
+  .guide-steps li::before {
+    content: counter(guide, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .guide-steps strong {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .guide-note {
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+    padding-top: 12px;
+    font-size: 12px;
+    line-height: 1.8;
     color: var(--text-mid);
   }
 
-  .upload-label strong { color: var(--accent); }
-
-  /* Textarea */
-  textarea {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 7px;
+  .guide-note strong {
+    display: block;
     color: var(--text);
-    font-family: var(--mono);
-    font-size: 12px;
-    padding: 12px 14px;
-    resize: vertical;
-    min-height: 90px;
-    outline: none;
-    transition: border-color 0.2s;
-    line-height: 1.5;
+    font-weight: 600;
+    margin-bottom: 4px;
   }
 
-  textarea:focus { border-color: var(--accent); }
-  textarea::placeholder { color: var(--text-dim); }
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
 
-  /* Buttons */
+  textarea {
+    width: 100%;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 160px;
+    line-height: 1.7;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  textarea::placeholder { color: #a1a1aa; }
+
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 9px 18px;
-    border-radius: 7px;
-    font-family: var(--sans);
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 7px 15px;
+    border-radius: 8px;
     font-size: 13px;
     font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s;
-    border: none;
-    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
 
   .btn-primary {
@@ -264,23 +431,31 @@
     color: #fff;
   }
 
-  .btn-primary:hover { background: #3b82f6; filter: brightness(1.1); }
+  .btn-primary:hover { background: var(--accent-strong); }
 
   .btn-ghost {
-    background: transparent;
-    border: 1px solid var(--border);
+    background: var(--surface);
+    border-color: var(--border);
     color: var(--text-mid);
   }
 
-  .btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 
   .btn-success {
     background: var(--success);
-    color: #ffffff;
+    color: #fff;
     font-weight: 600;
   }
 
-  .btn-success:hover { filter: brightness(1.1); }
+  .btn-success:hover { background: #065f46; }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
   .btn-row {
     display: flex;
@@ -289,36 +464,47 @@
     margin-top: 14px;
   }
 
-  /* Results */
   #results { display: none; }
 
   .results-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 16px;
+    gap: 14px;
     flex-wrap: wrap;
-    gap: 10px;
+    padding: 18px 22px 16px;
+    border-bottom: 1px solid var(--border);
   }
 
   .results-count {
-    font-family: var(--mono);
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dim);
   }
 
   .results-count span {
     color: var(--success);
-    font-weight: 600;
+    font-weight: 650;
+    font-size: 15px;
   }
 
-  /* Account cards */
-  .accounts { display: flex; flex-direction: column; gap: 10px; }
+  .results-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .accounts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 0 22px;
+  }
 
   .account-card {
-    background: var(--bg);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius);
     overflow: hidden;
   }
 
@@ -326,15 +512,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    gap: 12px;
+    gap: 14px;
+    padding: 14px 18px;
   }
 
   .account-info { flex: 1; min-width: 0; }
 
   .account-issuer {
-    font-weight: 500;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 650;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
@@ -342,8 +528,9 @@
   }
 
   .account-name {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-dim);
+    margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -356,55 +543,62 @@
   }
 
   .icon-btn {
-    width: 30px; height: 30px;
-    display: flex;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 5px;
-    cursor: pointer;
+    border-radius: 8px;
     color: var(--text-dim);
-    font-size: 13px;
-    transition: all 0.15s;
+    font-size: 14px;
+    transition: color 0.15s, border-color 0.15s;
   }
 
-  .icon-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--bg); }
+  .icon-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
 
   .account-secret-wrap {
     border-top: 1px solid var(--border);
-    padding: 10px 16px;
+    padding: 12px 18px;
     display: flex;
     align-items: center;
     gap: 10px;
-    background: var(--bg);
+    background: var(--surface-soft);
+  }
+
+  .secret-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
   }
 
   .account-secret {
     font-family: var(--mono);
     font-size: 13px;
     color: var(--accent);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
     flex: 1;
     word-break: break-all;
   }
 
-  .secret-label {
-    font-size: 10px;
-    font-family: var(--mono);
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    flex-shrink: 0;
+  .secret-hidden {
+    filter: blur(4px);
+    transition: filter 0.15s;
+    user-select: none;
   }
 
-  .secret-hidden { filter: blur(5px); transition: filter 0.2s; }
   .secret-hidden:hover { filter: none; }
 
-  /* QR section */
   .qr-wrap {
     border-top: 1px solid var(--border);
-    padding: 14px 16px;
+    padding: 12px 18px;
     display: none;
     flex-direction: column;
     align-items: flex-start;
@@ -416,95 +610,179 @@
   .qr-canvas-wrap {
     background: #fff;
     padding: 10px;
-    border-radius: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     display: inline-block;
   }
 
   .qr-info {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-dim);
     word-break: break-all;
+    line-height: 1.7;
   }
 
   .export-area {
-    background: var(--bg);
+    margin: 16px 22px 0;
+    background: var(--surface-soft);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
+    border-radius: var(--radius);
+    padding: 14px 16px;
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-mid);
     white-space: pre-wrap;
     word-break: break-all;
-    max-height: 300px;
+    max-height: 280px;
     overflow-y: auto;
-    line-height: 1.7;
+    line-height: 1.8;
     display: none;
   }
 
-  /* Status / error */
   .notice {
     padding: 10px 14px;
-    border-radius: 6px;
-    font-size: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.8;
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 10px;
+    margin-top: 12px;
+    border: 1px solid transparent;
   }
 
-  .notice-warn { background: var(--warn-dim); border: 1px solid rgba(217,119,6,0.2); color: var(--warn); }
-  .notice-danger { background: rgba(220,38,38,0.06); border: 1px solid rgba(220,38,38,0.2); color: var(--danger); }
-  .notice-success { background: var(--success-dim); border: 1px solid rgba(5,150,105,0.2); color: var(--success); }
+  .notice-warn { background: var(--warn-soft); border-color: rgba(180, 83, 9, 0.14); color: var(--warn); }
+  .notice-danger { background: var(--danger-soft); border-color: rgba(185, 28, 28, 0.14); color: var(--danger); }
+  .notice-success { background: var(--success-soft); border-color: rgba(4, 120, 87, 0.14); color: var(--success); }
 
-  /* Divider label */
   .divider-label {
     display: flex;
     align-items: center;
     gap: 10px;
     color: var(--text-dim);
-    font-size: 11px;
+    font-size: 12px;
     font-family: var(--mono);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    margin: 16px 0;
+    margin: 18px 22px 0;
   }
 
-  .divider-label::before, .divider-label::after {
+  .divider-label::before,
+  .divider-label::after {
     content: '';
     flex: 1;
     height: 1px;
     background: var(--border);
   }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+  .results-footer-note {
+    margin: 12px 22px 20px;
+  }
 
-  /* Responsive */
-  @media (max-width: 520px) {
-    .container { padding: 24px 16px 60px; }
-    h1 { font-size: 22px; }
-    .account-card-header { flex-direction: column; align-items: flex-start; }
-    .account-actions { align-self: flex-end; }
+  .page-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0 0;
+    margin-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .footer-link {
+    color: var(--text-dim);
+    text-decoration: none;
+  }
+
+  .footer-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
   }
 
   .spin {
     display: inline-block;
-    animation: spin 0.6s linear infinite;
+    animation: spin 0.7s linear infinite;
   }
+
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+  button:focus-visible,
+  textarea:focus-visible,
+  .upload-zone:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 860px) {
+    .container { padding: 18px 16px 48px; }
+    .masthead { margin-bottom: 24px; padding-bottom: 12px; }
+    .masthead-note { display: none; }
+    h1 { font-size: 24px; }
+    .header { margin-bottom: 24px; }
+    .import-layout { grid-template-columns: 1fr; }
+    .import-guide { border-left: none; border-top: 1px solid var(--border); }
+    .step-header, .step-body { padding-left: 18px; padding-right: 18px; }
+    .tabs { margin: -18px -18px 18px; padding: 0 18px; gap: 16px; }
+    .results-header, .accounts, .export-area, .divider-label, .results-footer-note { margin-left: 0; margin-right: 0; padding-left: 18px; padding-right: 18px; }
+    .page-footer { flex-direction: column; gap: 4px; }
+    .account-card-header { align-items: flex-start; }
+  }
+
+  @media (max-width: 520px) {
+    .container { padding: 16px 12px 40px; }
+    .brand { font-size: 13px; }
+    h1 { font-size: 22px; }
+    .step-header { padding-top: 16px; }
+    .step-body { padding-top: 16px; }
+    .tabs { gap: 14px; overflow-x: auto; }
+    .tab-btn { font-size: 13px; }
+    .upload-zone { min-height: 190px; padding: 24px 16px; }
+    .results-header { flex-direction: column; align-items: stretch; }
+    .results-actions { width: 100%; }
+    .results-actions .btn { flex: 1; }
+    .account-card-header { flex-direction: column; }
+    .account-actions { align-self: flex-end; }
+    textarea { min-height: 140px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
 </style>
 </head>
 <body>
-<div class="container">
+<main class="container">
+  <div class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">G</span> Authenticator Exporter</div>
+    <div class="masthead-actions">
+      <span class="masthead-note" data-i18n="mastheadNote">Google Authenticator 导出工具</span>
+      <button class="language-toggle" id="languageToggle" type="button" onclick="toggleLanguage()" aria-label="Switch to English">English</button>
+    </div>
+  </div>
 
   <div class="header">
-    <div class="header-badge">完全离线 · 无网络请求</div>
-    <h1>GA 导出<span>解码器</span></h1>
-    <p class="header-sub">解析 Google Authenticator 导出的二维码，提取所有账户的 TOTP 密钥。所有计算在本地浏览器完成，数据不离开设备。</p>
+    <div class="header-badge" data-i18n="badge">本地解析 · 数据不离开设备</div>
+    <h1><span class="title-main" data-i18n="titleMain">GA 导出</span><span class="title-accent" data-i18n="titleAccent">解码器</span></h1>
+    <p class="header-sub"><span data-i18n="headerSub1">解析 Google Authenticator 导出二维码，提取账户的 TOTP 密钥。</span><br><span data-i18n="headerSub2">上传图片、摄像头扫码或粘贴链接，查看账户并导出 JSON。</span></p>
   </div>
 
   <div class="steps">
@@ -514,57 +792,67 @@
       <div class="step-header">
         <div class="step-num">01</div>
         <div>
-          <div class="step-title">输入导出数据</div>
-          <div class="step-desc">使用摄像头扫码、上传图片，或粘贴 otpauth-migration 链接</div>
+          <div class="step-title" data-i18n="inputTitle">输入导出数据</div>
+          <div class="step-desc" data-i18n="inputDesc">使用摄像头扫码、上传图片，或粘贴 GA 导出 / 标准 TOTP 链接</div>
         </div>
       </div>
+      <div class="import-layout">
       <div class="step-body">
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="upload" onclick="switchTab('upload')">📷 上传截图</button>
-          <button class="tab-btn" data-tab="camera" onclick="switchTab('camera')">📹 摄像头扫码</button>
-          <button class="tab-btn" data-tab="text" onclick="switchTab('text')">🔗 粘贴链接</button>
+        <div class="tabs" role="tablist" aria-label="选择输入方式" data-i18n-aria-label="inputAria">
+          <button class="tab-btn active" role="tab" id="input-upload" aria-selected="true" aria-controls="tab-upload" data-tab="upload" onclick="switchTab('upload')" data-i18n="uploadTab">上传图片</button>
+          <button class="tab-btn" role="tab" id="input-camera" aria-selected="false" aria-controls="tab-camera" tabindex="-1" data-tab="camera" onclick="switchTab('camera')" data-i18n="cameraTab">摄像头扫码</button>
+          <button class="tab-btn" role="tab" id="input-text" aria-selected="false" aria-controls="tab-text" tabindex="-1" data-tab="text" onclick="switchTab('text')" data-i18n="textTab">粘贴链接</button>
         </div>
 
         <!-- Upload tab -->
-        <div class="tab-pane active" id="tab-upload">
+        <div class="tab-pane active" id="tab-upload" role="tabpanel" aria-labelledby="input-upload">
           <div class="upload-zone" id="uploadZone">
-            <input type="file" id="fileInput" accept="image/*" multiple>
-            <span class="upload-icon">🖼️</span>
+            <input type="file" id="fileInput" accept="image/*" aria-label="选择二维码图片，可多选" data-i18n-aria-label="fileAria" multiple>
+            <span class="upload-icon" aria-hidden="true">↥</span>
             <div class="upload-label">
-              <strong>点击选择</strong>或拖拽截图文件到此处<br>
-              <span style="font-size:11px;color:var(--text-dim);margin-top:4px;display:block">支持多张截图同时处理 · PNG / JPG</span>
+              <strong data-i18n="chooseImages">选择二维码图片</strong><br><span data-i18n="dragImages">或将图片拖到这里</span>
+              <span class="upload-hint" data-i18n="uploadHint">支持 PNG / JPG · 可一次选择多张</span>
             </div>
           </div>
-          <div id="scanStatus"></div>
+          <div id="scanStatus" role="status" aria-live="polite"></div>
 
-          <div class="notice notice-warn" style="margin-top:14px">
-            <span>⚠️</span>
-            <span>GA 不允许截图，需用另一台设备拍照保存为图片文件再上传。拍照时保持画面清晰，确保完整包含二维码。</span>
-          </div>
+          <p class="input-note" data-i18n="uploadNote">无法截图时，可用另一台设备拍照上传。请保持画面清晰，并完整包含二维码。</p>
         </div>
 
-        <div class="tab-pane" id="tab-camera">
+        <div class="tab-pane" id="tab-camera" role="tabpanel" aria-labelledby="input-camera">
           <div class="btn-row">
-            <button class="btn btn-primary" id="cameraStart" type="button" onclick="startCamera()">开启摄像头</button>
-            <button class="btn btn-ghost" id="cameraStop" type="button" onclick="pauseCamera()" disabled>暂停</button>
-            <button class="btn btn-ghost" type="button" onclick="resetCameraBatch()">清空扫码进度</button>
+            <button class="btn btn-primary" id="cameraStart" type="button" onclick="startCamera()" data-i18n="cameraStart">开启摄像头</button>
+            <button class="btn btn-ghost" id="cameraStop" type="button" onclick="pauseCamera()" disabled data-i18n="pause">暂停</button>
+            <button class="btn btn-ghost" type="button" onclick="resetCameraBatch()" data-i18n="resetProgress">清空扫码进度</button>
           </div>
-          <video id="cameraPreview" muted playsinline hidden aria-label="摄像头预览"
+          <video id="cameraPreview" muted playsinline hidden aria-label="摄像头预览" data-i18n-aria-label="cameraAria"
             style="width:100%;max-height:55vh;object-fit:contain;background:#111;border-radius:8px;margin-top:12px"></video>
           <div class="notice notice-warn" id="cameraStatus" role="status" style="margin-top:12px">
-            对准另一台设备上的 GA 导出码。若显示多张，请逐张扫描。
+            对准 GA 导出码或标准 TOTP 二维码。若 GA 显示多张导出码，请逐张扫描。
           </div>
         </div>
 
         <!-- Text tab -->
-        <div class="tab-pane" id="tab-text">
-          <textarea id="migrationInput" placeholder="粘贴 otpauth-migration://offline?data=XXXXX 格式的链接&#10;&#10;如有多条，每行一条" spellcheck="false"></textarea>
+        <div class="tab-pane" id="tab-text" role="tabpanel" aria-labelledby="input-text">
+          <label class="field-label" for="migrationInput" data-i18n="textLabel">GA 导出链接或标准 TOTP 链接</label>
+          <textarea id="migrationInput" data-i18n-placeholder="textPlaceholder" placeholder="支持以下两种链接，每行一条：&#10;&#10;otpauth-migration://offline?data=XXXXX&#10;otpauth://totp/issuer:account?secret=XXXXX&amp;issuer=issuer" spellcheck="false"></textarea>
           <div class="btn-row">
-            <button class="btn btn-primary" onclick="decodeFromText()">▶ 开始解码</button>
-            <button class="btn btn-ghost" onclick="document.getElementById('migrationInput').value=''">清空</button>
+            <button class="btn btn-primary" onclick="decodeFromText()" data-i18n="decode">开始解码</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('migrationInput').value=''" data-i18n="clear">清空</button>
           </div>
         </div>
 
+      </div>
+      <aside class="import-guide" aria-label="导出说明" data-i18n-aria-label="guideAria">
+        <h2 data-i18n="guideTitle">如何获取导出二维码</h2>
+        <ol class="guide-steps">
+          <li><strong data-i18n="guide1Title">打开 Google Authenticator</strong><span data-i18n="guide1Text">在菜单中依次选择「转移账号」→「导出账号」。</span></li>
+          <li><strong data-i18n="guide2Title">选择要迁移的账户</strong><span data-i18n="guide2Text">完成身份验证，生成导出二维码。</span></li>
+          <li><strong data-i18n="guide3Title">在这里读取二维码</strong><span data-i18n="guide3Text">上传拍摄的图片，或使用摄像头逐张扫描。</span></li>
+        </ol>
+        <div class="guide-note"><strong data-i18n="multiCodeTitle">有多张导出码？</strong><span data-i18n="multiCodeText">请上传同一批次的全部图片，或按顺序逐张扫码。</span></div>
+        <div class="guide-note"><strong data-i18n="localTitle">关于本地处理</strong><span data-i18n="localText">图片和摄像头识别首次需联网加载组件；粘贴链接可离线使用。</span></div>
+      </aside>
       </div>
     </div>
 
@@ -574,25 +862,25 @@
         <div class="step-header">
           <div class="step-num">02</div>
           <div>
-            <div class="step-title">解码结果</div>
-            <div class="step-desc">点击账户旁的按钮查看密钥或生成标准 QR 码</div>
+            <div class="step-title" data-i18n="resultsTitle">解码结果</div>
+            <div class="step-desc" data-i18n="resultsDesc">复制账户密钥、生成标准二维码，或下载 JSON 备份</div>
           </div>
         </div>
-        <div class="step-body">
+        <div>
           <div class="results-header">
-            <div class="results-count">找到 <span id="accountCount">0</span> 个账户</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-ghost" onclick="toggleAllSecrets()" id="toggleAllBtn" style="font-size:12px;padding:6px 12px">👁 显示所有密钥</button>
-              <button class="btn btn-ghost" onclick="toggleExport()" id="previewJsonBtn" style="font-size:12px;padding:6px 12px">📋 预览 JSON</button>
-              <button class="btn btn-success" onclick="downloadJSON()" style="font-size:12px;padding:6px 12px">⬇ 下载 JSON</button>
+            <div class="results-count"><span data-i18n="found">找到</span> <span id="accountCount">0</span> <span data-i18n="accountsUnit">个账户</span></div>
+            <div class="results-actions">
+              <button class="btn btn-ghost" onclick="toggleAllSecrets()" id="toggleAllBtn">显示所有密钥</button>
+              <button class="btn btn-ghost" onclick="toggleExport()" id="previewJsonBtn">预览 JSON</button>
+              <button class="btn btn-success" onclick="downloadJSON()" data-i18n="downloadJson">下载 JSON</button>
             </div>
           </div>
           <div class="accounts" id="accountsList"></div>
           <div class="export-area" id="exportArea"></div>
-          <div class="divider-label">完成</div>
-          <div class="notice notice-success">
+          <div class="divider-label" data-i18n="done">完成</div>
+          <div class="notice notice-success results-footer-note">
             <span>✅</span>
-            <span>以上密钥（totpSecret）可直接导入 Bitwarden、1Password、Aegis、2FAS 等支持 TOTP 的应用。建议导入完成后立刻清空浏览器历史记录。</span>
+            <span data-i18n="resultNote">以上密钥（totpSecret）可直接导入 Bitwarden、1Password、Aegis、2FAS 等支持 TOTP 的应用。建议导入完成后立刻清空浏览器历史记录。</span>
           </div>
         </div>
       </div>
@@ -600,13 +888,191 @@
 
   </div>
 
-</div>
+  <footer class="page-footer">
+    <span data-i18n="footer1">账户密钥默认隐藏，确认后再导出。</span>
+    <div class="footer-links">
+      <span data-i18n="footer2">支持 GA 导出码 / 标准 TOTP 链接</span>
+      <a class="footer-link" href="https://github.com/kukukeji8/google-authenticator-exporter-web" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="footer-link" href="https://www.youtube.com/channel/UC0g1NWLdBaBDQio-P0KlAfg" target="_blank" rel="noopener noreferrer">YouTube</a>
+    </div>
+  </footer>
+</main>
 
 <!-- ============================================================
      QR code generation (pure JS, no dependencies)
      Uses a minimal QR encoder for otpauth:// URIs
      ============================================================ -->
 <script>
+const I18N = {
+  zh: {
+    documentTitle: 'GA 导出解码器 - Google Authenticator 本地工具',
+    mastheadNote: 'Google Authenticator 导出工具', badge: '本地解析 · 数据不离开设备',
+    titleMain: 'GA 导出', titleAccent: '解码器',
+    headerSub1: '解析 Google Authenticator 导出二维码，提取账户的 TOTP 密钥。',
+    headerSub2: '上传图片、摄像头扫码或粘贴链接，查看账户并导出 JSON。',
+    inputTitle: '输入导出数据', inputDesc: '使用摄像头扫码、上传图片，或粘贴 GA 导出 / 标准 TOTP 链接',
+    inputAria: '选择输入方式', uploadTab: '上传图片', cameraTab: '摄像头扫码', textTab: '粘贴链接',
+    fileAria: '选择二维码图片，可多选', chooseImages: '选择二维码图片', dragImages: '或将图片拖到这里',
+    uploadHint: '支持 PNG / JPG · 可一次选择多张',
+    uploadNote: '无法截图时，可用另一台设备拍照上传。请保持画面清晰，并完整包含二维码。',
+    cameraStart: '开启摄像头', pause: '暂停', resetProgress: '清空扫码进度', cameraAria: '摄像头预览',
+    cameraHint: '对准 GA 导出码或标准 TOTP 二维码。若 GA 显示多张导出码，请逐张扫描。',
+    textLabel: 'GA 导出链接或标准 TOTP 链接',
+    textPlaceholder: '支持以下两种链接，每行一条：\n\notpauth-migration://offline?data=XXXXX\notpauth://totp/issuer:account?secret=XXXXX&issuer=issuer',
+    decode: '开始解码', clear: '清空', guideAria: '导出说明', guideTitle: '如何获取导出二维码',
+    guide1Title: '打开 Google Authenticator', guide1Text: '在菜单中依次选择「转移账号」→「导出账号」。',
+    guide2Title: '选择要迁移的账户', guide2Text: '完成身份验证，生成导出二维码。',
+    guide3Title: '在这里读取二维码', guide3Text: '上传拍摄的图片，或使用摄像头逐张扫描。',
+    multiCodeTitle: '有多张导出码？', multiCodeText: '请上传同一批次的全部图片，或按顺序逐张扫码。',
+    localTitle: '关于本地处理', localText: '图片和摄像头识别首次需联网加载组件；粘贴链接可离线使用。',
+    resultsTitle: '解码结果', resultsDesc: '复制账户密钥、生成标准二维码，或下载 JSON 备份',
+    found: '找到', accountsUnit: '个账户', showAll: '显示所有密钥', hideAll: '隐藏所有密钥',
+    previewJson: '预览 JSON', hideJson: '收起 JSON', downloadJson: '下载 JSON', done: '完成',
+    resultNote: '以上密钥（totpSecret）可直接导入 Bitwarden、1Password、Aegis、2FAS 等支持 TOTP 的应用。建议导入完成后立刻清空浏览器历史记录。',
+    footer1: '账户密钥默认隐藏，确认后再导出。', footer2: '支持 GA 导出码 / 标准 TOTP 链接',
+    languageAria: 'Switch to English', unknownIssuer: '未知服务', unknownAccount: '—',
+    copySecretTitle: '复制密钥', toggleQrTitle: '显示/隐藏 QR 码',
+    migrationFormatError: '格式不对，请确认完整复制了 otpauth-migration://offline?data= 开头的链接',
+    totpFormatError: 'TOTP 链接格式不完整', totpOnlyError: '仅支持 otpauth://totp/ 格式的标准 TOTP 链接',
+    missingSecret: 'TOTP 链接缺少 secret 参数', labelEncodingError: 'TOTP 链接中的账户名称编码不正确',
+    unsupportedAlgorithm: '不支持的 TOTP 算法：{algorithm}', digitsError: 'TOTP digits 参数只支持 6 或 8',
+    periodError: 'TOTP period 参数必须是正整数',
+    inputFormatError: '请提供 otpauth-migration:// GA 导出链接或 otpauth://totp/ 标准 TOTP 链接',
+    qrFailed: 'QR 生成失败：{message}', loadingEngines: '正在加载高密度二维码识别引擎...',
+    loadLibraryFailed: '⚠️ 无法加载二维码识别库（需要联网加载一次）。请改用「粘贴链接」方式。',
+    offlineHint: '💡 离线方式：用手机扫描截图中的二维码（推荐用 Google Lens 或 ZXing Barcode Scanner），复制得到的链接，切换到「粘贴链接」标签粘贴。',
+    scanningFiles: '识别中，共 {count} 张图片...',
+    fileWrongQr: '{name}: 识别到内容，请选择 GA 导出二维码或标准 otpauth://totp/ 二维码',
+    fileUnrecognized: '{name}: 未能识别到二维码（{message}）', qrImageFallback: '请确保图片清晰且完整包含二维码',
+    noValidQr: '❌ 未能从图片中识别到有效的 GA 导出或标准 TOTP 二维码。',
+    parseFailed: '❌ 解析失败：{message}', unknownError: '未知错误',
+    scanSuccess: '✅ 成功识别 {codes} 个二维码，共解析出 {accounts} 个账户',
+    pausedProgress: '（已扫 {scanned}/{size} 张）', cameraPaused: '摄像头已暂停{progress}，重新开启可继续扫码。',
+    cameraAim: '请对准 Google Authenticator 导出码。', cameraStartNew: '请开启摄像头开始新的扫描。',
+    wrongQr: '识别到了二维码。请对准 GA 导出码或标准 otpauth://totp/ 二维码。',
+    cameraParseFailed: '读取到了二维码，但无法解析账号：{message}',
+    totpCameraSuccess: '已解析标准 TOTP 账号，摄像头已关闭。',
+    invalidBatch: '读取到了导出码，但批次信息不正确。请重新导出。',
+    otherBatch: '这张码属于另一批导出。请继续扫原批次，或清空进度后开始新批次。',
+    scannedNext: '已扫 {scanned}/{size} 张。请在另一台设备上切换到下一张。',
+    scanComplete: '已扫完 {scanned} 张二维码，共解析出 {accounts} 个账号。摄像头已关闭。',
+    cameraUnavailable: '摄像头不可用。请使用 HTTPS 网页，或改用上传图片。',
+    cameraOpening: '正在开启摄像头，请允许浏览器访问。',
+    cameraDisconnected: '摄像头已断开。可以重新开启并继续扫码。',
+    cameraLoadFailed: '无法加载二维码识别库。请检查网络后重试。',
+    cameraPermission: '未获得摄像头权限。请在浏览器的网站设置中允许使用摄像头。',
+    cameraOpenFailed: '无法开启摄像头。请检查设备是否连接或被其他应用占用。',
+    scanProgressContinue: '已扫 {scanned}/{size} 张，请继续扫码。',
+    highDensity: '高密度识别已启用：请让二维码居中并占画面一半以上，保持稳定和清晰。',
+    imageProcessFailed: '二维码识别组件处理图片失败，建议刷新页面后重试',
+    noQrFound: '未识别到二维码（已尝试多种增强策略）', imageLoadFailed: '图片加载失败'
+  },
+  en: {
+    documentTitle: 'GA Export Decoder - Local Google Authenticator Tool',
+    mastheadNote: 'Google Authenticator export tool', badge: 'Local parsing · Your data stays on this device',
+    titleMain: 'GA Export ', titleAccent: 'Decoder',
+    headerSub1: 'Decode Google Authenticator export QR codes and extract TOTP secrets.',
+    headerSub2: 'Upload images, scan with a camera, or paste links to view accounts and export JSON.',
+    inputTitle: 'Import data', inputDesc: 'Scan with a camera, upload images, or paste GA export / standard TOTP links',
+    inputAria: 'Choose an input method', uploadTab: 'Upload images', cameraTab: 'Camera scan', textTab: 'Paste links',
+    fileAria: 'Choose QR code images; multiple files allowed', chooseImages: 'Choose QR code images', dragImages: 'or drag images here',
+    uploadHint: 'PNG / JPG · Multiple files supported',
+    uploadNote: 'If screenshots are unavailable, take a photo with another device. Keep it sharp and include the entire QR code.',
+    cameraStart: 'Start camera', pause: 'Pause', resetProgress: 'Reset scan progress', cameraAria: 'Camera preview',
+    cameraHint: 'Point at a GA export or standard TOTP QR code. Scan every image if GA shows multiple export codes.',
+    textLabel: 'GA export or standard TOTP links',
+    textPlaceholder: 'Supported links, one per line:\n\notpauth-migration://offline?data=XXXXX\notpauth://totp/issuer:account?secret=XXXXX&issuer=issuer',
+    decode: 'Decode', clear: 'Clear', guideAria: 'Export instructions', guideTitle: 'How to get export QR codes',
+    guide1Title: 'Open Google Authenticator', guide1Text: 'Choose Transfer accounts → Export accounts from the menu.',
+    guide2Title: 'Select accounts to transfer', guide2Text: 'Authenticate and generate the export QR codes.',
+    guide3Title: 'Read the QR codes here', guide3Text: 'Upload photos or scan each code with your camera.',
+    multiCodeTitle: 'Multiple export codes?', multiCodeText: 'Upload all images from the same batch or scan them in order.',
+    localTitle: 'About local processing', localText: 'Image and camera recognition downloads components once; pasted links work offline.',
+    resultsTitle: 'Decoded accounts', resultsDesc: 'Copy secrets, generate standard QR codes, or download a JSON backup',
+    found: 'Found', accountsUnit: 'accounts', showAll: 'Show all secrets', hideAll: 'Hide all secrets',
+    previewJson: 'Preview JSON', hideJson: 'Hide JSON', downloadJson: 'Download JSON', done: 'Done',
+    resultNote: 'These totpSecret values can be imported into Bitwarden, 1Password, Aegis, 2FAS, and other TOTP apps. Clear your browser history after importing them.',
+    footer1: 'Secrets are hidden by default. Review them before exporting.', footer2: 'Supports GA export codes / standard TOTP links',
+    languageAria: '切换到中文', unknownIssuer: 'Unknown service', unknownAccount: '—',
+    copySecretTitle: 'Copy secret', toggleQrTitle: 'Show/hide QR code',
+    migrationFormatError: 'Invalid format. Copy the complete link starting with otpauth-migration://offline?data=',
+    totpFormatError: 'The TOTP link is incomplete', totpOnlyError: 'Only standard otpauth://totp/ links are supported',
+    missingSecret: 'The TOTP link is missing the secret parameter', labelEncodingError: 'The account name encoding in the TOTP link is invalid',
+    unsupportedAlgorithm: 'Unsupported TOTP algorithm: {algorithm}', digitsError: 'TOTP digits must be 6 or 8',
+    periodError: 'TOTP period must be a positive integer',
+    inputFormatError: 'Provide an otpauth-migration:// GA export link or an otpauth://totp/ standard TOTP link',
+    qrFailed: 'QR generation failed: {message}', loadingEngines: 'Loading high-density QR recognition engines...',
+    loadLibraryFailed: '⚠️ Unable to load the QR recognition library (internet required once). Use Paste links instead.',
+    offlineHint: '💡 Offline option: scan the QR image with your phone (Google Lens or ZXing Barcode Scanner), copy the link, and paste it under Paste links.',
+    scanningFiles: 'Scanning {count} images...',
+    fileWrongQr: '{name}: Content detected. Select a GA export or standard otpauth://totp/ QR code',
+    fileUnrecognized: '{name}: No QR code recognized ({message})', qrImageFallback: 'Use a sharp image containing the entire QR code',
+    noValidQr: '❌ No valid GA export or standard TOTP QR code was found in the images.',
+    parseFailed: '❌ Decoding failed: {message}', unknownError: 'Unknown error',
+    scanSuccess: '✅ Recognized {codes} QR codes and decoded {accounts} accounts',
+    pausedProgress: ' ({scanned}/{size} scanned)', cameraPaused: 'Camera paused{progress}. Restart it to continue scanning.',
+    cameraAim: 'Point at a Google Authenticator export QR code.', cameraStartNew: 'Start the camera to begin a new scan.',
+    wrongQr: 'QR code detected. Point at a GA export or standard otpauth://totp/ QR code.',
+    cameraParseFailed: 'QR code detected, but the account could not be decoded: {message}',
+    totpCameraSuccess: 'Standard TOTP account decoded. Camera stopped.',
+    invalidBatch: 'The export QR code has invalid batch information. Export the accounts again.',
+    otherBatch: 'This code belongs to a different export batch. Continue the current batch or reset progress.',
+    scannedNext: 'Scanned {scanned}/{size}. Show the next code on the other device.',
+    scanComplete: 'Scanned {scanned} QR codes and decoded {accounts} accounts. Camera stopped.',
+    cameraUnavailable: 'Camera unavailable. Use HTTPS or upload an image instead.',
+    cameraOpening: 'Starting camera. Allow camera access when prompted.',
+    cameraDisconnected: 'Camera disconnected. Restart it to continue scanning.',
+    cameraLoadFailed: 'Unable to load the QR recognition library. Check your connection and retry.',
+    cameraPermission: 'Camera permission denied. Allow camera access in your browser site settings.',
+    cameraOpenFailed: 'Unable to start the camera. Check the connection or whether another app is using it.',
+    scanProgressContinue: 'Scanned {scanned}/{size}. Continue scanning.',
+    highDensity: 'High-density recognition enabled: center the QR code, fill at least half the view, and hold steady.',
+    imageProcessFailed: 'The QR component could not process this image. Refresh the page and retry.',
+    noQrFound: 'No QR code found after trying multiple enhancement strategies', imageLoadFailed: 'Image loading failed'
+  }
+};
+
+let currentLanguage = 'zh';
+try {
+  const savedLanguage = localStorage.getItem('ga_exporter_language');
+  currentLanguage = savedLanguage === 'en' || savedLanguage === 'zh'
+    ? savedLanguage
+    : (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
+} catch {
+  currentLanguage = navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+function t(key, variables = {}) {
+  let text = I18N[currentLanguage][key] || I18N.zh[key] || key;
+  for (const [name, value] of Object.entries(variables)) text = text.replaceAll(`{${name}}`, value);
+  return text;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('documentTitle');
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  for (const attribute of ['placeholder', 'aria-label', 'title']) {
+    document.querySelectorAll(`[data-i18n-${attribute}]`).forEach(element => {
+      element.setAttribute(attribute, t(element.dataset[`i18n${attribute.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')}`]));
+    });
+  }
+  const toggle = document.getElementById('languageToggle');
+  toggle.textContent = currentLanguage === 'zh' ? 'English' : '中文';
+  toggle.setAttribute('aria-label', t('languageAria'));
+  document.getElementById('toggleAllBtn').textContent = t(secretsVisible ? 'hideAll' : 'showAll');
+  document.getElementById('previewJsonBtn').textContent = t(exportOpen ? 'hideJson' : 'previewJson');
+  if (!cameraPreview.srcObject && !cameraBatch) cameraStatus.textContent = t('cameraHint');
+}
+
+function toggleLanguage() {
+  currentLanguage = currentLanguage === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem('ga_exporter_language', currentLanguage); } catch {}
+  applyLanguage();
+}
+
 // ──────────────────────────────────────────────
 // 1. MINIMAL PROTOBUF DECODER (手写，无依赖)
 // ──────────────────────────────────────────────
@@ -681,7 +1147,7 @@ function toBase32(bytes) {
 function decodeMigrationBatch(url) {
   url = url.trim();
   if (!url.startsWith('otpauth-migration://offline?data=')) {
-    throw new Error('格式不对，请确认完整复制了 otpauth-migration://offline?data= 开头的链接');
+    throw new Error(t('migrationFormatError'));
   }
   const dataParam = url.slice('otpauth-migration://offline?data='.length);
   const base64 = decodeURIComponent(dataParam);
@@ -712,11 +1178,68 @@ function decodeMigrationBatch(url) {
     accounts.push({ name, issuer, totpSecret, algorithm, digits });
   }
   return {
+    kind: 'migration',
     accounts,
     size: payload[3]?.[0] || 1,
     index: payload[4]?.[0] ?? 0,
     id: payload[5]?.[0]
   };
+}
+
+function isSupportedOtpauthUrl(text) {
+  const value = text.trim().toLowerCase();
+  return value.startsWith('otpauth-migration://offline?data=') || value.startsWith('otpauth://totp/');
+}
+
+// 解析标准 otpauth://totp/issuer:account?secret=... 链接。
+function decodeTotpUrl(text) {
+  let parsed;
+  try {
+    parsed = new URL(text.trim());
+  } catch {
+    throw new Error(t('totpFormatError'));
+  }
+  if (parsed.protocol !== 'otpauth:' || parsed.hostname.toLowerCase() !== 'totp') {
+    throw new Error(t('totpOnlyError'));
+  }
+
+  const params = {};
+  for (const [key, value] of parsed.searchParams) params[key.toLowerCase()] = value;
+  const totpSecret = (params.secret || '').replace(/\s/g, '').toUpperCase();
+  if (!totpSecret) throw new Error(t('missingSecret'));
+
+  let label;
+  try {
+    label = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
+  } catch {
+    throw new Error(t('labelEncodingError'));
+  }
+  const separator = label.indexOf(':');
+  const labelIssuer = separator >= 0 ? label.slice(0, separator) : '';
+  const name = (separator >= 0 ? label.slice(separator + 1) : label).trim();
+  const issuer = (params.issuer || labelIssuer).trim();
+  const algorithm = (params.algorithm || 'SHA1').toUpperCase();
+  const digits = params.digits || '6';
+  if (!['SHA1', 'SHA256', 'SHA512', 'MD5'].includes(algorithm)) {
+    throw new Error(t('unsupportedAlgorithm', { algorithm }));
+  }
+  if (!['6', '8'].includes(digits)) throw new Error(t('digitsError'));
+  const period = params.period ? Number(params.period) : 30;
+  if (!Number.isInteger(period) || period <= 0) throw new Error(t('periodError'));
+
+  return { name, issuer, totpSecret, algorithm, digits, period };
+}
+
+// 统一支持 GA 导出链接和标准 TOTP 链接，便于三个输入入口共用。
+function decodeOtpauthInput(text) {
+  const value = text.trim();
+  if (value.toLowerCase().startsWith('otpauth://totp/')) {
+    return { kind: 'totp', accounts: [decodeTotpUrl(value)], size: 1, index: 0 };
+  }
+  if (value.toLowerCase().startsWith('otpauth-migration://')) {
+    return decodeMigrationBatch(value);
+  }
+  throw new Error(t('inputFormatError'));
 }
 
 // 将多条 otpauth-migration 链接的解码结果按批次合并（去重并按 batch_index 排序）
@@ -782,7 +1305,7 @@ function makeQRCanvas(text, size) {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, px, px);
     ctx.fillStyle = '#dc2626'; ctx.font = '12px sans-serif';
-    ctx.fillText('QR生成失败: ' + e.message, 8, px / 2);
+    ctx.fillText(t('qrFailed', { message: e.message }), 8, px / 2);
   }
   return canvas;
 }
@@ -889,13 +1412,31 @@ let secretsVisible = false;
 
 function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(button => {
-    button.classList.toggle('active', button.dataset.tab === tab);
+    const selected = button.dataset.tab === tab;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-selected', String(selected));
+    button.tabIndex = selected ? 0 : -1;
   });
   document.querySelectorAll('.tab-pane').forEach(pane => {
     pane.classList.toggle('active', pane.id === 'tab-' + tab);
   });
   if (tab !== 'camera' && cameraStart.disabled) pauseCamera();
 }
+
+document.querySelector('.tabs').addEventListener('keydown', event => {
+  const tabs = [...document.querySelectorAll('.tab-btn')];
+  const index = tabs.indexOf(document.activeElement);
+  if (index < 0) return;
+  let next;
+  if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+  else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = tabs.length - 1;
+  else return;
+  event.preventDefault();
+  switchTab(tabs[next].dataset.tab);
+  tabs[next].focus();
+});
 
 // File upload
 const fileInput = document.getElementById('fileInput');
@@ -917,19 +1458,17 @@ fileInput.addEventListener('change', () => {
 async function handleFiles(files) {
   if (!files || !files.length) return;
   const status = document.getElementById('scanStatus');
-  status.innerHTML = '<div class="notice notice-warn"><span class="spin">⟳</span> <span>正在加载高密度二维码识别引擎...</span></div>';
+  status.innerHTML = `<div class="notice notice-warn"><span class="spin">⟳</span> <span>${t('loadingEngines')}</span></div>`;
 
   const ok = await loadQRDecoders();
   if (!ok) {
     status.innerHTML = `
-      <div class="notice notice-danger">⚠️ 无法加载二维码识别库（需要联网加载一次）。请改用「粘贴链接」方式。</div>
-      <div class="notice notice-warn" style="margin-top:8px">
-        💡 离线方式：用手机扫描截图中的二维码（推荐用 <b>Google Lens</b> 或 <b>ZXing Barcode Scanner</b>），复制得到的链接，切换到「粘贴链接」标签粘贴。
-      </div>`;
+      <div class="notice notice-danger">${t('loadLibraryFailed')}</div>
+      <div class="notice notice-warn" style="margin-top:8px">${t('offlineHint')}</div>`;
     return;
   }
 
-  status.innerHTML = `<div class="notice notice-warn"><span class="spin">⟳</span> <span>识别中，共 ${files.length} 张图片...</span></div>`;
+  status.innerHTML = `<div class="notice notice-warn"><span class="spin">⟳</span> <span>${t('scanningFiles', { count: files.length })}</span></div>`;
 
   const reader = createZXingReader();
   const urls = [];
@@ -938,18 +1477,18 @@ async function handleFiles(files) {
   for (const file of files) {
     try {
       const text = (await decodeImageFile(file, reader)).trim();
-      if (text.startsWith('otpauth-migration://')) {
+      if (isSupportedOtpauthUrl(text)) {
         urls.push(text);
       } else {
-        errors.push(`${file.name}: 识别到内容，请选择 Google Authenticator「转移账号 → 导出账号」生成的二维码`);
+        errors.push(t('fileWrongQr', { name: file.name }));
       }
     } catch(e) {
-      errors.push(`${file.name}: 未能识别到二维码（${e.message || '请确保图片清晰且完整包含二维码'}）`);
+      errors.push(t('fileUnrecognized', { name: file.name, message: e.message || t('qrImageFallback') }));
     }
   }
 
   if (urls.length === 0) {
-    status.innerHTML = '<div class="notice notice-danger">❌ 未能从图片中识别到有效的 GA 导出二维码。</div>';
+    status.innerHTML = `<div class="notice notice-danger">${t('noValidQr')}</div>`;
     for (const error of errors) {
       const detail = document.createElement('div');
       detail.textContent = error;
@@ -961,17 +1500,17 @@ async function handleFiles(files) {
   const parts = [];
   const parseErrors = [];
   for (const url of urls) {
-    try { parts.push(decodeMigrationBatch(url)); }
+    try { parts.push(decodeOtpauthInput(url)); }
     catch(e) { parseErrors.push(e.message); }
   }
   const allFound = mergeMigrationBatches(parts);
 
   if (allFound.length === 0) {
-    status.innerHTML = `<div class="notice notice-danger">❌ 解析失败：${parseErrors.join('; ')}</div>`;
+    status.innerHTML = `<div class="notice notice-danger">${t('parseFailed', { message: esc(parseErrors.join('; ')) })}</div>`;
     return;
   }
 
-  status.innerHTML = `<div class="notice notice-success">✅ 成功识别 ${urls.length} 个二维码，共解析出 ${allFound.length} 个账户</div>`;
+  status.innerHTML = `<div class="notice notice-success">${t('scanSuccess', { codes: urls.length, accounts: allFound.length })}</div>`;
   renderResults(allFound);
 }
 
@@ -1041,50 +1580,60 @@ function stopCamera() {
 
 function pauseCamera() {
   stopCamera();
-  const progress = cameraBatch ? `（已扫 ${cameraBatch.parts.size}/${cameraBatch.size} 张）` : '';
-  setCameraStatus('摄像头已暂停' + progress + '，重新开启可继续扫码。');
+  const progress = cameraBatch ? t('pausedProgress', { scanned: cameraBatch.parts.size, size: cameraBatch.size }) : '';
+  setCameraStatus(t('cameraPaused', { progress }));
 }
 
 function resetCameraBatch() {
   cameraBatch = undefined;
-  setCameraStatus(cameraPreview.srcObject ? '请对准 Google Authenticator 导出码。' : '请开启摄像头开始新的扫描。');
+  setCameraStatus(t(cameraPreview.srcObject ? 'cameraAim' : 'cameraStartNew'));
 }
 
 function collectCameraCode(text) {
-  if (!text.trim().startsWith('otpauth-migration://')) {
-    setCameraStatus('识别到了二维码。请对准 Google Authenticator「转移账号 → 导出账号」生成的二维码。');
+  if (!isSupportedOtpauthUrl(text)) {
+    setCameraStatus(t('wrongQr'));
     return false;
   }
 
   let part;
   try {
-    part = decodeMigrationBatch(text);
-    if (!part.accounts.length || !Number.isInteger(part.size) ||
-        !Number.isInteger(part.index) || part.index < 0 || part.index >= part.size) {
-      throw new Error('Invalid migration batch');
-    }
-  } catch {
-    setCameraStatus('读取到了导出码，但无法解析账号。请切换到下一张或重新导出。', 'danger');
+    part = decodeOtpauthInput(text);
+  } catch (error) {
+    setCameraStatus(t('cameraParseFailed', { message: error.message }), 'danger');
+    return false;
+  }
+
+  if (part.kind === 'totp') {
+    cameraBatch = undefined;
+    stopCamera();
+    setCameraStatus(t('totpCameraSuccess'), 'success');
+    renderResults(part.accounts);
+    return true;
+  }
+
+  if (!part.accounts.length || !Number.isInteger(part.size) ||
+      !Number.isInteger(part.index) || part.index < 0 || part.index >= part.size) {
+    setCameraStatus(t('invalidBatch'), 'danger');
     return false;
   }
 
   if (!cameraBatch) cameraBatch = { id: part.id, size: part.size, parts: new Map() };
   if (cameraBatch.id !== part.id || cameraBatch.size !== part.size) {
-    setCameraStatus('这张码属于另一批导出。请继续扫原批次，或清空进度后开始新批次。');
+    setCameraStatus(t('otherBatch'));
     return false;
   }
 
   if (!cameraBatch.parts.has(part.index)) cameraBatch.parts.set(part.index, part.accounts);
   const scanned = cameraBatch.parts.size;
   if (scanned < cameraBatch.size) {
-    setCameraStatus(`已扫 ${scanned}/${cameraBatch.size} 张。请在另一台设备上切换到下一张。`, 'success');
+    setCameraStatus(t('scannedNext', { scanned, size: cameraBatch.size }), 'success');
     return false;
   }
 
   const accounts = [...cameraBatch.parts.entries()].sort(([a], [b]) => a - b).flatMap(([, items]) => items);
   cameraBatch = undefined;
   stopCamera();
-  setCameraStatus(`已扫完 ${scanned} 张二维码，共解析出 ${accounts.length} 个账号。摄像头已关闭。`, 'success');
+  setCameraStatus(t('scanComplete', { scanned, accounts: accounts.length }), 'success');
   renderResults(accounts);
   return true;
 }
@@ -1092,14 +1641,14 @@ function collectCameraCode(text) {
 async function startCamera() {
   if (cameraStart.disabled) return;
   if (!navigator.mediaDevices?.getUserMedia) {
-    setCameraStatus('摄像头不可用。请使用 HTTPS 网页，或改用上传图片。', 'danger');
+    setCameraStatus(t('cameraUnavailable'), 'danger');
     return;
   }
 
   const session = ++cameraSession;
   cameraStart.disabled = true;
   cameraStop.disabled = false;
-  setCameraStatus('正在开启摄像头，请允许浏览器访问。');
+  setCameraStatus(t('cameraOpening'));
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
@@ -1123,7 +1672,7 @@ async function startCamera() {
     stream.getVideoTracks().forEach(track => track.addEventListener('ended', () => {
       if (session !== cameraSession) return;
       stopCamera();
-      setCameraStatus('摄像头已断开。可以重新开启并继续扫码。', 'danger');
+      setCameraStatus(t('cameraDisconnected'), 'danger');
     }));
     cameraPreview.hidden = false;
     await cameraPreview.play();
@@ -1131,16 +1680,14 @@ async function startCamera() {
     if (session !== cameraSession) return;
     if (!loaded) {
       stopCamera();
-      setCameraStatus('无法加载二维码识别库。请检查网络后重试。', 'danger');
+      setCameraStatus(t('cameraLoadFailed'), 'danger');
       return;
     }
     scanCamera(session);
   } catch (error) {
     if (session !== cameraSession) return;
     stopCamera();
-    const message = error.name === 'NotAllowedError'
-      ? '未获得摄像头权限。请在浏览器的网站设置中允许使用摄像头。'
-      : '无法开启摄像头。请检查设备是否连接或被其他应用占用。';
+    const message = error.name === 'NotAllowedError' ? t('cameraPermission') : t('cameraOpenFailed');
     setCameraStatus(message, 'danger');
   }
 }
@@ -1153,8 +1700,8 @@ function scanCamera(session) {
   const cropContext = cropCanvas.getContext('2d', { willReadFrequently: true });
   let attempt = 0;
   setCameraStatus(cameraBatch
-    ? `已扫 ${cameraBatch.parts.size}/${cameraBatch.size} 张，请继续扫码。`
-    : '高密度识别已启用：请让二维码居中并占画面一半以上，保持稳定和清晰。');
+    ? t('scanProgressContinue', { scanned: cameraBatch.parts.size, size: cameraBatch.size })
+    : t('highDensity'));
 
   async function scanFrame() {
     if (session !== cameraSession) return;
@@ -1274,14 +1821,14 @@ function decodeImageFile(file, reader) {
           const result = await strategy();
           if (result) { resolve(result); return; }
         } catch (error) {
-          reject(new Error('二维码识别组件处理图片失败，建议刷新页面后重试', { cause: error }));
+          reject(new Error(t('imageProcessFailed'), { cause: error }));
           return;
         }
       }
 
-      reject(new Error('未识别到二维码（已尝试多种增强策略）'));
+      reject(new Error(t('noQrFound')));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片加载失败')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(t('imageLoadFailed'))); };
     img.src = url;
   });
 }
@@ -1293,7 +1840,7 @@ function decodeFromText() {
   const parts = [];
   const errors = [];
   for (const line of lines) {
-    try { parts.push(decodeMigrationBatch(line)); }
+    try { parts.push(decodeOtpauthInput(line)); }
     catch(e) { errors.push(e.message); }
   }
   const accounts = mergeMigrationBatches(parts);
@@ -1301,7 +1848,7 @@ function decodeFromText() {
     const notice = document.createElement('div');
     notice.className = 'notice notice-danger';
     notice.style.marginTop = '10px';
-    notice.textContent = '❌ 解析失败：' + (errors[0] || '未知错误');
+    notice.textContent = t('parseFailed', { message: errors[0] || t('unknownError') });
     const btn = document.querySelector('#tab-text .btn-row');
     const old = document.getElementById('textError');
     if (old) old.remove();
@@ -1317,7 +1864,7 @@ function renderResults(accounts) {
   allAccounts = accounts;
   // 新结果始终默认隐藏密钥，同时重置按钮，避免沿用上一批的显示状态。
   secretsVisible = false;
-  document.getElementById('toggleAllBtn').textContent = '👁 显示所有密钥';
+  document.getElementById('toggleAllBtn').textContent = t('showAll');
   document.getElementById('accountCount').textContent = accounts.length;
   const list = document.getElementById('accountsList');
   list.innerHTML = '';
@@ -1328,12 +1875,12 @@ function renderResults(accounts) {
     card.innerHTML = `
       <div class="account-card-header">
         <div class="account-info">
-          <div class="account-issuer">${esc(acc.issuer || '未知服务')}</div>
-          <div class="account-name">${esc(acc.name || '—')}</div>
+          <div class="account-issuer">${esc(acc.issuer || t('unknownIssuer'))}</div>
+          <div class="account-name">${esc(acc.name || t('unknownAccount'))}</div>
         </div>
         <div class="account-actions">
-          <button class="icon-btn" title="复制密钥" onclick="copySecret(${idx})">⎘</button>
-          <button class="icon-btn" title="显示/隐藏 QR 码" onclick="toggleQR(${idx})">◉</button>
+          <button class="icon-btn" title="${esc(t('copySecretTitle'))}" onclick="copySecret(${idx})">⎘</button>
+          <button class="icon-btn" title="${esc(t('toggleQrTitle'))}" onclick="toggleQR(${idx})">◉</button>
         </div>
       </div>
       <div class="account-secret-wrap">
@@ -1396,7 +1943,7 @@ function toggleQR(idx) {
   const acc = allAccounts[idx];
   const issuer = encodeURIComponent(acc.issuer || '');
   const name = encodeURIComponent(acc.name || acc.issuer || 'account');
-  const uri = `otpauth://totp/${issuer}:${name}?secret=${acc.totpSecret}&issuer=${issuer}&algorithm=${acc.algorithm}&digits=${acc.digits}&period=30`;
+  const uri = `otpauth://totp/${issuer}:${name}?secret=${acc.totpSecret}&issuer=${issuer}&algorithm=${acc.algorithm}&digits=${acc.digits}&period=${acc.period || 30}`;
 
   const canvasWrap = document.getElementById('qr-canvas-' + idx);
   if (!canvasWrap.hasChildNodes()) {
@@ -1405,7 +1952,7 @@ function toggleQR(idx) {
       const canvas = makeQRCanvas(uri, 180);
       canvasWrap.appendChild(canvas);
     } catch(e) {
-      canvasWrap.textContent = 'QR生成失败：' + e.message;
+      canvasWrap.textContent = t('qrFailed', { message: e.message });
     }
   }
   wrap.classList.add('open');
@@ -1416,7 +1963,7 @@ function toggleAllSecrets() {
   document.querySelectorAll('.account-secret').forEach(el => {
     el.classList.toggle('secret-hidden', !secretsVisible);
   });
-  document.getElementById('toggleAllBtn').textContent = secretsVisible ? '🙈 隐藏所有密钥' : '👁 显示所有密钥';
+  document.getElementById('toggleAllBtn').textContent = t(secretsVisible ? 'hideAll' : 'showAll');
 }
 
 let exportOpen = false;
@@ -1424,7 +1971,7 @@ function toggleExport() {
   exportOpen = !exportOpen;
   const area = document.getElementById('exportArea');
   area.style.display = exportOpen ? 'block' : 'none';
-  document.getElementById('previewJsonBtn').textContent = exportOpen ? '📋 收起 JSON' : '📋 预览 JSON';
+  document.getElementById('previewJsonBtn').textContent = t(exportOpen ? 'hideJson' : 'previewJson');
 }
 
 function updateExport() {
@@ -1434,7 +1981,7 @@ function updateExport() {
     totpSecret: a.totpSecret,
     algorithm: a.algorithm,
     digits: parseInt(a.digits),
-    period: 30
+    period: a.period || 30
   }));
   document.getElementById('exportArea').textContent = JSON.stringify(data, null, 2);
 }
@@ -1446,7 +1993,7 @@ function downloadJSON() {
     totpSecret: a.totpSecret,
     algorithm: a.algorithm,
     digits: parseInt(a.digits),
-    period: 30
+    period: a.period || 30
   }));
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -1458,6 +2005,8 @@ function downloadJSON() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+applyLanguage();
 </script>
 </body>
 </html>

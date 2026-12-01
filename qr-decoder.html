@@ -61,6 +61,34 @@
 
   header h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.01em; }
   header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .header-text { min-width: 0; }
+
+  .language-switch {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+
+  .language-switch:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: #eff6ff;
+  }
+
+  .language-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .language-switch svg { width: 14px; height: 14px; }
 
   .main {
     width: 100%;
@@ -486,10 +514,14 @@
       <path d="M14 14h3v3h-3zM17 17h4M17 14v4M21 14v3"/>
     </svg>
   </div>
-  <div>
-    <h1>QR 二维码解析工具</h1>
-    <p>摄像头扫描 · 图片上传 · 精准识别</p>
+  <div class="header-text">
+    <h1 data-i18n="pageTitle">QR 二维码解析工具</h1>
+    <p data-i18n="subtitle">摄像头扫描 · 图片上传 · 精准识别</p>
   </div>
+  <button class="language-switch" id="languageSwitch" type="button" onclick="toggleLanguage()" data-i18n-title="language.title" data-i18n-aria-label="language.title" title="切换为英文" aria-label="切换为英文">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span id="languageLabel" data-i18n="language.switch">English</span>
+  </button>
 </header>
 
 <div class="main">
@@ -497,11 +529,11 @@
   <div class="tabs">
     <button class="tab" id="tabCamera" onclick="switchTab('camera')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      摄像头扫描
+      <span data-i18n="tabs.camera">摄像头扫描</span>
     </button>
     <button class="tab active" id="tabUpload" onclick="switchTab('upload')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      上传图片
+      <span data-i18n="tabs.upload">上传图片</span>
     </button>
   </div>
 
@@ -513,8 +545,8 @@
 
       <div class="camera-placeholder" id="placeholder">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <p>点击「开始扫描」启动摄像头</p>
-        <span>支持 QR Code、微信二维码、支付码等</span>
+        <p data-i18n="camera.placeholder">点击「开始扫描」启动摄像头</p>
+        <span data-i18n="camera.supported">支持 QR Code、微信二维码、支付码等</span>
       </div>
 
       <div class="vf-overlay" id="vfOverlay" style="display:none">
@@ -532,18 +564,18 @@
     <div class="cam-controls">
       <button class="btn btn-primary" id="btnStart" onclick="startCamera()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-        开始扫描
+        <span data-i18n="camera.start">开始扫描</span>
       </button>
       <button class="btn btn-danger" id="btnStop" onclick="stopCamera()" style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6"/></svg>
-        停止
+        <span data-i18n="camera.stop">停止</span>
       </button>
-      <select id="cameraSelect" style="display:none"></select>
+      <select id="cameraSelect" style="display:none" data-i18n-title="camera.select" data-i18n-aria-label="camera.select" title="选择摄像头" aria-label="选择摄像头"></select>
     </div>
 
     <div class="tip">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      保持摄像头稳定，将二维码置于框内，可自动识别复杂内容
+      <span data-i18n="camera.tip">保持摄像头稳定，将二维码置于框内，可自动识别复杂内容</span>
     </div>
   </div>
 
@@ -551,39 +583,39 @@
   <div class="upload-panel" id="uploadPanel">
     <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4M17 14v4M21 14v3"/></svg>
-      <p>点击或拖拽图片到此处</p>
-      <span>支持 PNG · JPG · GIF · WebP · BMP</span>
+      <p data-i18n="upload.drop">点击或拖拽图片到此处</p>
+      <span data-i18n="upload.supported">支持 PNG · JPG · GIF · WebP · BMP</span>
     </div>
     <input type="file" id="fileInput" accept="image/*" onchange="handleFile(event)">
     <div class="upload-preview" id="uploadPreview">
-      <img id="previewImg" src="" alt="预览">
+      <img id="previewImg" src="" alt="预览" data-i18n-alt="upload.previewAlt">
     </div>
     <div class="tip">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      图片越清晰识别率越高；内容复杂的二维码建议使用原图上传
+      <span data-i18n="upload.tip">图片越清晰识别率越高；内容复杂的二维码建议使用原图上传</span>
     </div>
   </div>
 
   <!-- Result -->
   <div class="result-panel" id="resultPanel">
     <div class="result-header">
-      <span class="result-badge ok" id="resultBadge">识别成功</span>
-      <span class="result-type" id="resultType">文本</span>
+      <span class="result-badge ok" id="resultBadge" data-i18n="result.success">识别成功</span>
+      <span class="result-type" id="resultType" data-i18n="type.text">文本</span>
     </div>
     <div class="result-body">
       <div class="result-text" id="resultText"></div>
       <div class="result-actions">
         <button class="btn" onclick="copyResult()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          复制内容
+          <span data-i18n="result.copy">复制内容</span>
         </button>
         <button class="btn" id="openLinkBtn" onclick="openLink()" style="display:none">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          打开链接
+          <span data-i18n="result.open">打开链接</span>
         </button>
         <button class="btn" onclick="clearResult()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-          清除
+          <span data-i18n="result.clear">清除</span>
         </button>
       </div>
     </div>
@@ -592,19 +624,200 @@
   <!-- History -->
   <div class="history-panel">
     <div class="history-header">
-      <span>历史记录</span>
-      <span class="history-clear" onclick="clearHistory()">清除全部</span>
+      <span data-i18n="history.title">历史记录</span>
+      <span class="history-clear" onclick="clearHistory()" data-i18n="history.clear">清除全部</span>
     </div>
     <div class="history-list" id="historyList">
-      <div class="empty-state">暂无扫描记录</div>
+      <div class="empty-state" data-i18n="history.empty">暂无扫描记录</div>
     </div>
   </div>
 
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+const I18N = {
+  zh: {
+    pageTitle: 'QR 二维码解析工具',
+    subtitle: '摄像头扫描 · 图片上传 · 精准识别',
+    language: { switch: 'English', title: '切换为英文' },
+    tabs: { camera: '摄像头扫描', upload: '上传图片' },
+    camera: {
+      placeholder: '点击「开始扫描」启动摄像头',
+      supported: '支持 QR Code、微信二维码、支付码等',
+      start: '开始扫描',
+      stop: '停止',
+      select: '选择摄像头',
+      tip: '保持摄像头稳定，将二维码置于框内，可自动识别复杂内容',
+      scanning: '正在识别...',
+      success: '✓ 识别成功',
+      defaultName: '摄像头 {index}',
+      accessError: '无法访问摄像头：{message}',
+      switchError: '切换摄像头失败'
+    },
+    upload: {
+      drop: '点击或拖拽图片到此处',
+      supported: '支持 PNG · JPG · GIF · WebP · BMP',
+      previewAlt: '图片预览',
+      tip: '图片越清晰识别率越高；内容复杂的二维码建议使用原图上传',
+      invalidFile: '请选择图片文件',
+      noQr: '未能识别此图片中的二维码，请确认图片清晰且包含完整二维码'
+    },
+    result: {
+      success: '识别成功',
+      failure: '识别失败',
+      copy: '复制内容',
+      open: '打开链接',
+      clear: '清除',
+      copied: '已复制到剪贴板',
+      copyFailed: '复制失败，请手动选择复制'
+    },
+    history: {
+      title: '历史记录',
+      clear: '清除全部',
+      empty: '暂无扫描记录',
+      justNow: '刚刚',
+      minutesAgo: '{count} 分钟前',
+      hoursAgo: '{count} 小时前'
+    },
+    type: {
+      url: 'URL',
+      email: '邮件',
+      phone: '电话',
+      wifi: 'WiFi',
+      contact: '名片',
+      sms: '短信',
+      crypto: '加密货币',
+      otp: 'OTP',
+      base64: 'Base64',
+      longText: '长文本',
+      text: '文本'
+    }
+  },
+  en: {
+    pageTitle: 'QR Code Decoder',
+    subtitle: 'Camera scanning · Image upload · Accurate recognition',
+    language: { switch: '中文', title: 'Switch to Chinese' },
+    tabs: { camera: 'Scan with Camera', upload: 'Upload Image' },
+    camera: {
+      placeholder: 'Click “Start Scanning” to enable the camera',
+      supported: 'Supports QR codes, WeChat codes, payment codes, and more',
+      start: 'Start Scanning',
+      stop: 'Stop',
+      select: 'Select camera',
+      tip: 'Hold the camera steady and place the QR code within the frame',
+      scanning: 'Scanning...',
+      success: '✓ Code recognized',
+      defaultName: 'Camera {index}',
+      accessError: 'Unable to access camera: {message}',
+      switchError: 'Failed to switch camera'
+    },
+    upload: {
+      drop: 'Click or drag an image here',
+      supported: 'Supports PNG · JPG · GIF · WebP · BMP',
+      previewAlt: 'Image preview',
+      tip: 'Clear images work best; upload the original image for complex QR codes',
+      invalidFile: 'Please select an image file',
+      noQr: 'No QR code found. Make sure the image is clear and contains a complete QR code'
+    },
+    result: {
+      success: 'Recognized',
+      failure: 'Recognition failed',
+      copy: 'Copy Content',
+      open: 'Open Link',
+      clear: 'Clear',
+      copied: 'Copied to clipboard',
+      copyFailed: 'Copy failed. Please select and copy manually'
+    },
+    history: {
+      title: 'History',
+      clear: 'Clear All',
+      empty: 'No scans yet',
+      justNow: 'Just now',
+      minutesAgo: '{count} min ago',
+      hoursAgo: '{count} hr ago'
+    },
+    type: {
+      url: 'URL',
+      email: 'Email',
+      phone: 'Phone',
+      wifi: 'WiFi',
+      contact: 'Contact',
+      sms: 'SMS',
+      crypto: 'Cryptocurrency',
+      otp: 'OTP',
+      base64: 'Base64',
+      longText: 'Long Text',
+      text: 'Text'
+    }
+  }
+};
+
+function safeStorageGet(key) {
+  try { return window.localStorage.getItem(key); } catch (_) { return null; }
+}
+
+function safeStorageSet(key, value) {
+  try { window.localStorage.setItem(key, value); } catch (_) {}
+}
+
+function safeStorageRemove(key) {
+  try { window.localStorage.removeItem(key); } catch (_) {}
+}
+
+function getInitialLanguage() {
+  const saved = safeStorageGet('ga_exporter_language');
+  if (saved === 'zh' || saved === 'en') return saved;
+  return String(navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+let currentLang = getInitialLanguage();
+let cameraStatusKey = '';
+
+function t(path, vars = {}) {
+  const value = path.split('.').reduce((obj, key) => obj && obj[key], I18N[currentLang]);
+  const template = typeof value === 'string' ? value : path;
+  return template.replace(/\{(\w+)\}/g, (match, key) => Object.prototype.hasOwnProperty.call(vars, key) ? vars[key] : match);
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'zh' ? 'en' : 'zh';
+  safeStorageSet('ga_exporter_language', currentLang);
+  applyLanguage();
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('pageTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  ['title', 'aria-label', 'alt', 'placeholder'].forEach(attr => {
+    document.querySelectorAll(`[data-i18n-${attr}]`).forEach(el => {
+      el.setAttribute(attr, t(el.getAttribute(`data-i18n-${attr}`)));
+    });
+  });
+
+  const resultPanel = document.getElementById('resultPanel');
+  if (resultPanel.classList.contains('visible')) {
+    const badge = document.getElementById('resultBadge');
+    if (badge.classList.contains('ok')) {
+      badge.textContent = t('result.success');
+      document.getElementById('resultType').textContent = t('type.' + detectType(currentResult));
+    } else {
+      badge.textContent = t('result.failure');
+      document.getElementById('resultType').textContent = '—';
+      document.getElementById('resultText').textContent = t('upload.noQr');
+    }
+  }
+
+  document.getElementById('vfStatus').textContent = cameraStatusKey ? t(cameraStatusKey) : '';
+  const cameraOptions = document.getElementById('cameraSelect').options;
+  Array.from(cameraOptions).forEach((option, i) => {
+    option.textContent = (cameras[i] && cameras[i].label) || t('camera.defaultName', { index: i + 1 });
+  });
+  renderHistory();
+}
+
 let stream = null;
 let scanning = false;
 let animFrame = null;
@@ -612,7 +825,7 @@ let lastResult = '';
 let currentResult = '';
 let history = [];
 try {
-  const saved = JSON.parse(localStorage.getItem('qr_history') || '[]');
+  const saved = JSON.parse(safeStorageGet('qr_history') || '[]');
   if (Array.isArray(saved)) history = saved;
 } catch (_) { history = []; }
 let cameras = [];
@@ -643,7 +856,8 @@ async function startCamera() {
     document.getElementById('vfOverlay').style.display = 'flex';
     document.getElementById('btnStart').style.display = 'none';
     document.getElementById('btnStop').style.display = '';
-    document.getElementById('vfStatus').textContent = '正在识别...';
+    cameraStatusKey = 'camera.scanning';
+    document.getElementById('vfStatus').textContent = t(cameraStatusKey);
 
     await listCameras();
     scanning = true;
@@ -651,7 +865,7 @@ async function startCamera() {
     scanLoop();
   } catch (e) {
     stopCamera();
-    showToast('无法访问摄像头：' + e.message);
+    showToast(t('camera.accessError', { message: e.message }));
   }
 }
 
@@ -661,7 +875,7 @@ async function listCameras() {
     cameras = devices.filter(d => d.kind === 'videoinput');
     const sel = document.getElementById('cameraSelect');
     if (cameras.length > 1) {
-      sel.innerHTML = cameras.map((c, i) => `<option value="${c.deviceId}">${c.label || '摄像头 ' + (i + 1)}</option>`).join('');
+      sel.innerHTML = cameras.map((c, i) => `<option value="${escHtml(c.deviceId)}">${escHtml(c.label || t('camera.defaultName', { index: i + 1 }))}</option>`).join('');
       sel.style.display = '';
       sel.onchange = () => switchCamera(sel.value);
     }
@@ -677,7 +891,7 @@ async function switchCamera(deviceId) {
     const video = document.getElementById('video');
     video.srcObject = stream;
     await video.play();
-  } catch (e) { showToast('切换摄像头失败'); }
+  } catch (e) { showToast(t('camera.switchError')); }
 }
 
 function stopCamera() {
@@ -691,6 +905,7 @@ function stopCamera() {
   document.getElementById('btnStart').style.display = '';
   document.getElementById('btnStop').style.display = 'none';
   document.getElementById('cameraSelect').style.display = 'none';
+  cameraStatusKey = '';
   document.getElementById('vfStatus').textContent = '';
   document.getElementById('scanDot').classList.remove('found');
 }
@@ -725,7 +940,8 @@ function scanLoop() {
       if (decoded !== null) {
         onDecoded(decoded);
       } else {
-        document.getElementById('vfStatus').textContent = '正在识别...';
+        cameraStatusKey = 'camera.scanning';
+        document.getElementById('vfStatus').textContent = t(cameraStatusKey);
         document.getElementById('scanDot').classList.remove('found');
         document.getElementById('scanLine').style.display = '';
       }
@@ -738,7 +954,8 @@ function onDecoded(text) {
   // 成功后停止采集，避免下一帧把“识别成功”状态重新覆盖为“正在识别”。
   stopCamera();
   lastResult = text;
-  document.getElementById('vfStatus').textContent = '✓ 识别成功';
+  cameraStatusKey = 'camera.success';
+  document.getElementById('vfStatus').textContent = t(cameraStatusKey);
   document.getElementById('scanDot').classList.add('found');
   document.getElementById('scanLine').style.display = 'none';
   showResult(text);
@@ -748,7 +965,7 @@ function onDecoded(text) {
 function handleFile(e) {
   const file = e.target.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) { showToast('请选择图片文件'); return; }
+  if (!file.type.startsWith('image/')) { showToast(t('upload.invalidFile')); return; }
 
   const reader = new FileReader();
   reader.onload = ev => {
@@ -797,7 +1014,7 @@ function handleFile(e) {
         showResult(result);
         addHistory(result);
       } else {
-        showError('未能识别此图片中的二维码，请确认图片清晰且包含完整二维码');
+        showError();
       }
     };
     img.src = ev.target.result;
@@ -815,17 +1032,17 @@ function tryDecode(ctx, w, h) {
 }
 
 function detectType(text) {
-  if (/^https?:\/\//i.test(text)) return 'URL';
-  if (/^mailto:/i.test(text)) return '邮件';
-  if (/^tel:/i.test(text)) return '电话';
-  if (/^WIFI:/i.test(text)) return 'WiFi';
-  if (/^BEGIN:VCARD/i.test(text)) return '名片';
-  if (/^smsto:|^sms:/i.test(text)) return '短信';
-  if (/^bitcoin:|^ethereum:|^USDT/i.test(text)) return '加密货币';
-  if (/^otpauth/i.test(text)) return 'OTP';
-  if (/^[A-Za-z0-9+/]{20,}={0,2}$/.test(text.trim())) return 'Base64';
-  if (text.length > 200) return '长文本';
-  return '文本';
+  if (/^https?:\/\//i.test(text)) return 'url';
+  if (/^mailto:/i.test(text)) return 'email';
+  if (/^tel:/i.test(text)) return 'phone';
+  if (/^WIFI:/i.test(text)) return 'wifi';
+  if (/^BEGIN:VCARD/i.test(text)) return 'contact';
+  if (/^smsto:|^sms:/i.test(text)) return 'sms';
+  if (/^bitcoin:|^ethereum:|^USDT/i.test(text)) return 'crypto';
+  if (/^otpauth/i.test(text)) return 'otp';
+  if (/^[A-Za-z0-9+/]{20,}={0,2}$/.test(text.trim())) return 'base64';
+  if (text.length > 200) return 'longText';
+  return 'text';
 }
 
 function showResult(text) {
@@ -838,10 +1055,10 @@ function showResult(text) {
   const linkBtn = document.getElementById('openLinkBtn');
 
   badge.className = 'result-badge ok';
-  badge.textContent = '识别成功';
-  typeEl.textContent = type;
+  badge.textContent = t('result.success');
+  typeEl.textContent = t('type.' + type);
 
-  if (type === 'URL') {
+  if (type === 'url') {
     textEl.innerHTML = `<a class="result-link" href="${escHtml(text)}" target="_blank" rel="noopener">${escHtml(text)}</a>`;
     linkBtn.style.display = '';
   } else {
@@ -853,13 +1070,13 @@ function showResult(text) {
   panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function showError(msg) {
+function showError() {
   currentResult = '';
   const panel = document.getElementById('resultPanel');
   document.getElementById('resultBadge').className = 'result-badge err';
-  document.getElementById('resultBadge').textContent = '识别失败';
+  document.getElementById('resultBadge').textContent = t('result.failure');
   document.getElementById('resultType').textContent = '—';
-  document.getElementById('resultText').textContent = msg;
+  document.getElementById('resultText').textContent = t('upload.noQr');
   document.getElementById('openLinkBtn').style.display = 'none';
   panel.classList.add('visible');
 }
@@ -875,7 +1092,7 @@ function clearResult() {
 
 function copyResult() {
   if (!currentResult) return;
-  const done = () => showToast('已复制到剪贴板');
+  const done = () => showToast(t('result.copied'));
   const fallback = () => {
     const ta = document.createElement('textarea');
     ta.value = currentResult;
@@ -887,7 +1104,7 @@ function copyResult() {
     try { copied = document.execCommand('copy'); } catch (_) {}
     document.body.removeChild(ta);
     if (copied) done();
-    else showToast('复制失败，请手动选择复制');
+    else showToast(t('result.copyFailed'));
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(currentResult).then(done).catch(fallback);
@@ -903,20 +1120,20 @@ function openLink() {
 function addHistory(text) {
   const entry = { text, time: Date.now(), type: detectType(text) };
   history = [entry, ...history.filter(h => h.text !== text)].slice(0, 30);
-  localStorage.setItem('qr_history', JSON.stringify(history));
+  safeStorageSet('qr_history', JSON.stringify(history));
   renderHistory();
 }
 
 function clearHistory() {
   history = [];
-  localStorage.removeItem('qr_history');
+  safeStorageRemove('qr_history');
   renderHistory();
 }
 
 function renderHistory() {
   const list = document.getElementById('historyList');
   if (!history.length) {
-    list.innerHTML = '<div class="empty-state">暂无扫描记录</div>';
+    list.innerHTML = `<div class="empty-state">${escHtml(t('history.empty'))}</div>`;
     return;
   }
   list.innerHTML = history.map(h => `
@@ -930,7 +1147,7 @@ function renderHistory() {
       </div>
       <div class="history-content">
         <div class="history-text">${escHtml(h.text)}</div>
-        <div class="history-meta">${h.type} · ${timeAgo(h.time)}</div>
+        <div class="history-meta">${escHtml(t('type.' + detectType(h.text)))} · ${escHtml(timeAgo(h.time))}</div>
       </div>
     </div>
   `).join('');
@@ -938,10 +1155,10 @@ function renderHistory() {
 
 function timeAgo(ts) {
   const s = Math.round((Date.now() - ts) / 1000);
-  if (s < 60) return '刚刚';
-  if (s < 3600) return Math.floor(s / 60) + ' 分钟前';
-  if (s < 86400) return Math.floor(s / 3600) + ' 小时前';
-  return new Date(ts).toLocaleDateString('zh-CN');
+  if (s < 60) return t('history.justNow');
+  if (s < 3600) return t('history.minutesAgo', { count: Math.floor(s / 60) });
+  if (s < 86400) return t('history.hoursAgo', { count: Math.floor(s / 3600) });
+  return new Date(ts).toLocaleDateString(currentLang === 'zh' ? 'zh-CN' : 'en-US');
 }
 
 function escHtml(s) {
@@ -982,7 +1199,7 @@ document.addEventListener('paste', e => {
   }
 });
 
-renderHistory();
+applyLanguage();
 </script>
 </body>
 </html>
